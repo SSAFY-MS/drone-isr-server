@@ -1,0 +1,29 @@
+package com.ssafy.droneisr.common.error;
+
+import org.springframework.http.HttpStatus;
+
+/**
+ * 오류 응답의 {@code code} 값. 이름은 docs specs/04-api.md 6절과 AI 서버의 코드에 맞춘다.
+ */
+public enum ErrorCode {
+    VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "요청 형식이 올바르지 않다"),
+    ALERT_NOT_FOUND(HttpStatus.NOT_FOUND, "없는 경보다"),
+    DRONE_NOT_FOUND(HttpStatus.NOT_FOUND, "없는 드론이다"),
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류");
+
+    private final HttpStatus status;
+    private final String defaultMessage;
+
+    ErrorCode(HttpStatus status, String defaultMessage) {
+        this.status = status;
+        this.defaultMessage = defaultMessage;
+    }
+
+    public HttpStatus status() {
+        return status;
+    }
+
+    public String defaultMessage() {
+        return defaultMessage;
+    }
+}
