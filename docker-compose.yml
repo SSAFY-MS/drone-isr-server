@@ -1,0 +1,22 @@
+# 개발·시연용 PostgreSQL 16. 테스트는 H2(test 프로필)라 이 컨테이너가 필요 없다.
+# 실행: docker compose up -d   (저장소 루트에서)
+services:
+  db:
+    image: postgres:16
+    container_name: drone-db
+    environment:
+      POSTGRES_USER: drone
+      POSTGRES_PASSWORD: drone   # 로컬 전용 값. 운영 비밀값이 아니다
+      POSTGRES_DB: drone
+    ports:
+      - "5432:5432"
+    volumes:
+      - drone-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drone -d drone"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  drone-db:
