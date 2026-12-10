@@ -5,11 +5,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * 예외를 {@code {"code","message"}} 형식으로 바꾸는 단 한 곳.
@@ -49,6 +51,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ErrorResponse> handleMissingParam(MissingServletRequestParameterException e) {
         return respond(ErrorCode.VALIDATION_FAILED, e.getParameterName() + ": 필수 값이다");
+    }
+
+    /**
+     * 없는 경로. 아래 Exception 처리기가 잡으면 500이 되므로 따로 404로 답한다(07-spec-review 22번).
+     * 호출한 쪽의 잘못이라 오류 로그를 남기지 않는다.
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResource(NoResourceFoundException e) {
+        return respond(ErrorCode.NOT_FOUND, "없는 경로다: " + e.getHttpMethod() + " /" + e.getResourcePath());
+    }
+
+    /** 경로는 있지만 그 메서드를 받지 않는다. 예: DELETE /api/alerts → 405 */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotAllowed(HttpRequestMethodNotSupportedException e) {
+        return respond(ErrorCode.METHOD_NOT_ALLOWED, "허용하지 않는 메서드다: " + e.getMethod());
     }
 
     @ExceptionHandler(Exception.class)
