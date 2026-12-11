@@ -44,6 +44,8 @@ public class LinkRecorder {
         Drone drone = findDrone(droneId);
         drone.changeLinkState(type == LinkEventType.LINK_LOST ? LinkState.LINK_LOST : LinkState.CONNECTED);
         linkEventRepository.save(LinkEvent.of(drone, type, now));
+        // 트랜잭션 안에서 조회한 엔티티는 JPA가 지켜보고 있다가, 값이 바뀌면 커밋할 때 알아서 UPDATE(변경 감지). touch도 동일
+        //반면 LinkEvent는 새로 만든 객체라 save()가 필요
         events.publishEvent(new LinkStateChangedEvent(droneId, type, now));
     }
 
