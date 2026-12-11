@@ -6,13 +6,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Duration;
 import java.time.Instant;
 
-import com.ssafy.droneisr.alert.Alert;
-import com.ssafy.droneisr.alert.AlertRepository;
-import com.ssafy.droneisr.drone.Drone;
-import com.ssafy.droneisr.drone.DroneRepository;
-import com.ssafy.droneisr.drone.LinkState;
-import com.ssafy.droneisr.report.SituationReport;
-import com.ssafy.droneisr.report.SituationReportRepository;
+import com.ssafy.droneisr.alert.domain.Alert;
+import com.ssafy.droneisr.alert.repository.AlertRepository;
+import com.ssafy.droneisr.drone.domain.Drone;
+import com.ssafy.droneisr.drone.domain.LinkState;
+import com.ssafy.droneisr.drone.repository.DroneRepository;
+import com.ssafy.droneisr.report.domain.SituationReport;
+import com.ssafy.droneisr.report.repository.SituationReportRepository;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

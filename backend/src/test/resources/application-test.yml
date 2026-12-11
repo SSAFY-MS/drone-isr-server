@@ -6,3 +6,5 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+isr:
+  scheduling-enabled: false   # 1초 두절 검사, 1분 키 정리를 끈다. 테스트가 직접 부른다(SchedulingConfig)

@@ -2,7 +2,7 @@ package com.ssafy.droneisr.alert.dto;
 
 import java.time.OffsetDateTime;
 
-import com.ssafy.droneisr.alert.AlertStatus;
+import com.ssafy.droneisr.alert.domain.AlertStatus;
 
 /**
  * GET /api/alerts의 필터. 모든 값은 선택이고, 비어 있으면 그 조건을 걸지 않는다.

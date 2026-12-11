@@ -3,13 +3,13 @@ package com.ssafy.droneisr.alert.dto;
 import java.time.OffsetDateTime;
 import java.util.List;
 
-import com.ssafy.droneisr.alert.ActionType;
-import com.ssafy.droneisr.alert.Alert;
-import com.ssafy.droneisr.alert.AlertAction;
-import com.ssafy.droneisr.alert.AlertStatus;
+import com.ssafy.droneisr.alert.domain.ActionType;
+import com.ssafy.droneisr.alert.domain.Alert;
+import com.ssafy.droneisr.alert.domain.AlertAction;
+import com.ssafy.droneisr.alert.domain.AlertStatus;
 import com.ssafy.droneisr.common.time.Times;
-import com.ssafy.droneisr.report.ReportStatus;
-import com.ssafy.droneisr.report.SituationReport;
+import com.ssafy.droneisr.report.domain.ReportStatus;
+import com.ssafy.droneisr.report.domain.SituationReport;
 
 /** GET /api/alerts/{id}: 경보 + 상황 보고 + 대응 이력 (my-notes 03 문서 5절 제안안). */
 public record AlertDetailResponse(
