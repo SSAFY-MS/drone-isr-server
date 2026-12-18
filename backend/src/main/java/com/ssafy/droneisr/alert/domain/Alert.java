@@ -5,6 +5,8 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.stream.Collectors;
 
+import com.ssafy.droneisr.common.error.BusinessException;
+import com.ssafy.droneisr.common.error.ErrorCode;
 import com.ssafy.droneisr.drone.domain.Drone;
 
 import jakarta.persistence.Column;
@@ -91,6 +93,14 @@ public class Alert {
         alert.receivedAt = receivedAt;
         alert.delayed = Duration.between(detectedAt, receivedAt).compareTo(delayedThreshold) > 0;
         return alert;
+    }
+
+    // 지휘관 대응. NEW일 때만 APPROVED 또는 DISMISSED로 바뀐다. 이미 처리된 경보면 409
+    public void handle(ActionType actionType) {
+        if (status != AlertStatus.NEW) {
+            throw new BusinessException(ErrorCode.ALERT_ALREADY_HANDLED, "이미 처리된 경보다: " + id);
+        }
+        status = (actionType == ActionType.APPROVE) ? AlertStatus.APPROVED : AlertStatus.DISMISSED;
     }
 
     /** DB 문자열 "x,y,w,h" → API 배열 [x, y, w, h] */

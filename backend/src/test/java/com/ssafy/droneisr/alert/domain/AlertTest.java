@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Duration;
 import java.time.Instant;
 
+import com.ssafy.droneisr.common.error.BusinessException;
+import com.ssafy.droneisr.common.error.ErrorCode;
 import com.ssafy.droneisr.drone.domain.Drone;
 
 import org.junit.jupiter.api.Test;
@@ -37,6 +39,29 @@ class AlertTest {
         assertThatThrownBy(() -> Alert.create(DRONE, 7, 142, "car", 0.91, new int[]{1, 2, 3},
                 DETECTED, DETECTED, THRESHOLD))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void 승인하면_APPROVED_무시하면_DISMISSED다() {
+        Alert approved = receivedAfter(Duration.ZERO);
+        approved.handle(ActionType.APPROVE);
+        assertThat(approved.getStatus()).isEqualTo(AlertStatus.APPROVED);
+
+        Alert dismissed = receivedAfter(Duration.ZERO);
+        dismissed.handle(ActionType.DISMISS);
+        assertThat(dismissed.getStatus()).isEqualTo(AlertStatus.DISMISSED);
+    }
+
+    @Test
+    void 이미_처리된_경보는_다시_대응할_수_없고_상태도_그대로다() {
+        Alert alert = receivedAfter(Duration.ZERO);
+        alert.handle(ActionType.APPROVE);
+
+        assertThatThrownBy(() -> alert.handle(ActionType.DISMISS))
+                .isInstanceOf(BusinessException.class)
+                .extracting(e -> ((BusinessException) e).getErrorCode())
+                .isEqualTo(ErrorCode.ALERT_ALREADY_HANDLED);
+        assertThat(alert.getStatus()).isEqualTo(AlertStatus.APPROVED);
     }
 
     private static Alert receivedAfter(Duration delay) {

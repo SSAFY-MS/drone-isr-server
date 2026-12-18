@@ -103,6 +103,21 @@ class PushApiTest extends AlertApiTestSupport {
         assertThat(pushedTo("/topic/alerts")).hasSize(1);
     }
 
+    @Test
+    void 대응하면_바뀐_상태를_topic_alerts로_다시_보낸다() throws Exception {
+        postAlert(7, 142, now).andExpect(status().isCreated());
+        long alertId = pushedTo("/topic/alerts").get(0).get("alertId").asLong();
+
+        mvc.perform(post("/api/alerts/{id}/actions", alertId).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"actionType\":\"APPROVE\"}")).andExpect(status().isCreated());
+        mvc.perform(post("/api/alerts/{id}/actions", alertId).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"actionType\":\"DISMISS\"}")).andExpect(status().isConflict());   // 409는 보내지 않는다
+
+        List<JsonNode> pushed = pushedTo("/topic/alerts");
+        assertThat(pushed).extracting(p -> p.get("status").asText()).containsExactly("NEW", "APPROVED");
+        assertThat(pushed.get(1).get("alertId").asLong()).isEqualTo(alertId);
+    }
+
     // ── /topic/status ──────────────────────────────────────
 
     @Test
