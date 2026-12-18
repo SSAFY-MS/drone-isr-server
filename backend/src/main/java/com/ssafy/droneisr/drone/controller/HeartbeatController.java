@@ -20,7 +20,7 @@ public class HeartbeatController {
     private final LinkMonitor linkMonitor;
 
     // 받으면 204(본문 없음). 형식 오류는 400, 없는 드론은 404(LinkRecorder.touch()가 던짐)
-    // // 드론 연결 상태 신호를 LinkMonitor에 넘긴다
+    // 드론 연결 상태 신호를 LinkMonitor에 넘긴다
     @PostMapping("/api/heartbeat")
     public ResponseEntity<Void> receive(@Valid @RequestBody HeartbeatRequest request) {
         linkMonitor.onHeartbeat(request.droneId(), request.streamOk(), request.fps());
