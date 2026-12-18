@@ -9,6 +9,7 @@ public enum ErrorCode {
     VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "요청 형식이 올바르지 않다"),
     ALERT_NOT_FOUND(HttpStatus.NOT_FOUND, "없는 경보다"),
     DRONE_NOT_FOUND(HttpStatus.NOT_FOUND, "없는 드론이다"),
+    ALERT_ALREADY_HANDLED(HttpStatus.CONFLICT, "이미 처리된 경보다"),
     NOT_FOUND(HttpStatus.NOT_FOUND, "없는 경로다"),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "허용하지 않는 메서드다"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류");
