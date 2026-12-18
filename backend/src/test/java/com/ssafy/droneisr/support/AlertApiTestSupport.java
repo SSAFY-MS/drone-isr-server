@@ -66,6 +66,16 @@ public abstract class AlertApiTestSupport {
         return OffsetDateTime.ofInstant(instant, KST).toString();
     }
 
+    /**
+     * 응답 시간이 +09:00이고 기대한 시점과 같은지 본다. 문자열로 비교하지 않는다:
+     * 소수 초의 끝자리 0이 빠지므로(.100 → .1) 글자는 달라도 같은 시각일 수 있다(07-spec-review 23번).
+     */
+    protected static void assertKst(String actual, Instant expected) {
+        OffsetDateTime time = OffsetDateTime.parse(actual);
+        org.assertj.core.api.Assertions.assertThat(time.getOffset()).isEqualTo(KST);
+        org.assertj.core.api.Assertions.assertThat(time.toInstant()).isEqualTo(expected);
+    }
+
     protected static ResultMatcher badRequest() {
         return ResultMatcher.matchAll(status().isBadRequest(), jsonPath("$.code").value("VALIDATION_FAILED"));
     }

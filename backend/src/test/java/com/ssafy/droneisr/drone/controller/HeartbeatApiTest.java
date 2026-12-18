@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Duration;
 
+import com.jayway.jsonpath.JsonPath;
+
 import com.ssafy.droneisr.drone.domain.LinkEvent;
 import com.ssafy.droneisr.drone.domain.LinkEventType;
 import com.ssafy.droneisr.drone.domain.LinkState;
@@ -53,14 +55,16 @@ class HeartbeatApiTest extends AlertApiTestSupport {
     void 정상_신호는_204이고_마지막_수신_시각과_fps가_상태_조회에_나온다() throws Exception {
         heartbeat(UAV, true, 14.2).andExpect(status().isNoContent());
 
-        mvc.perform(get("/api/drones/status"))
+        String body = mvc.perform(get("/api/drones/status"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].droneId").value(UAV))
                 .andExpect(jsonPath("$[0].name").value(UAV))
                 .andExpect(jsonPath("$[0].linkState").value("CONNECTED"))
-                .andExpect(jsonPath("$[0].lastSeenAt").value(kst(now)))   // +09:00으로 나간다
-                .andExpect(jsonPath("$[0].fps").value(14.2));
+                .andExpect(jsonPath("$[0].fps").value(14.2))
+                .andReturn().getResponse().getContentAsString();
+
+        assertKst(JsonPath.read(body, "$[0].lastSeenAt"), now);   // +09:00으로 나간다
     }
 
     @Test
