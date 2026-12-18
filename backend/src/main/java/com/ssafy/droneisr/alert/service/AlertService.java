@@ -24,7 +24,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * 경보를 바꾸는 일(쓰기)을 맡는다: 접수. B05에서 대응(승인, 무시)이 여기에 추가된다.
+ * 경보 접수(쓰기)를 맡는다. 대응(승인, 무시)은 {@link AlertActionService}가 맡는다.
  * 조회(읽기)는 {@link AlertQueryService}가 맡는다.
  */
 @Service

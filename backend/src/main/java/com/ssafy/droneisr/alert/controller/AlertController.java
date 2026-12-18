@@ -1,6 +1,9 @@
 package com.ssafy.droneisr.alert.controller;
 
+import com.ssafy.droneisr.alert.dto.AlertActionRequest;
+import com.ssafy.droneisr.alert.dto.AlertActionResponse;
 import com.ssafy.droneisr.alert.dto.AlertCreateRequest;
+import com.ssafy.droneisr.alert.service.AlertActionService;
 import com.ssafy.droneisr.alert.service.AlertService;
 import com.ssafy.droneisr.alert.service.ReceiveResult;
 
@@ -12,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,7 +28,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class AlertController {
 
+    // 대응한 지휘관 이름. 로그인(B08) 전까지는 고정값이고, B08에서 로그인한 지휘관의 name으로 바꾼다
+    private static final String OPERATOR = "지휘관";
+
     private final AlertService alertService;
+    private final AlertActionService actionService;
 
     /**
      * AI 서버 → 신규 표적 경보. 저장하면 201, 재전송이나 30초 중복이면 200. 본문은 없다(AI 서버가 읽지 않는다).
@@ -42,5 +50,11 @@ public class AlertController {
                     request.droneId(), request.trackId(), request.frameId());
             return ResponseEntity.ok().build();
         }
+    }
+
+    // 대시보드 → 지휘관 대응(승인, 무시). 201 {actionId, alertId, status}. 없는 경보 404, 이미 처리됨 409
+    @PostMapping("/{id}/actions")
+    public ResponseEntity<AlertActionResponse> act(@PathVariable Long id, @Valid @RequestBody AlertActionRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(actionService.act(id, request, OPERATOR));
     }
 }
