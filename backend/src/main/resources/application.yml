@@ -20,6 +20,14 @@ isr:
   seed-drones:
     - UAV-01
 
+# 지휘관 로그인(B08). 계정은 이것 하나다. 실제 시연 때는 환경 변수로 비밀번호와 키를 바꾼다
+auth:
+  username: ${COMMANDER_USERNAME:commander}
+  password: ${COMMANDER_PASSWORD:commander1234}
+  name: ${COMMANDER_NAME:지휘관A}
+  jwt-secret: ${JWT_SECRET:local-dev-secret-change-me-0123456789abcdef}   # HS256 서명 키, 32바이트 이상
+  token-ttl: 8h                # 토큰 유효 시간(근무 한 번)
+
 ---
 spring:
   config:

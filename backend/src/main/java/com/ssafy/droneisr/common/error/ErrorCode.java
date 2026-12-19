@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
  */
 public enum ErrorCode {
     VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "요청 형식이 올바르지 않다"),
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요하다"),
     ALERT_NOT_FOUND(HttpStatus.NOT_FOUND, "없는 경보다"),
     DRONE_NOT_FOUND(HttpStatus.NOT_FOUND, "없는 드론이다"),
     ALERT_ALREADY_HANDLED(HttpStatus.CONFLICT, "이미 처리된 경보다"),
