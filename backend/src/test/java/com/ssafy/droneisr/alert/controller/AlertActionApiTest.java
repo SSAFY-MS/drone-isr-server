@@ -10,6 +10,7 @@ import com.ssafy.droneisr.alert.domain.Alert;
 import com.ssafy.droneisr.alert.repository.AlertActionRepository;
 import com.ssafy.droneisr.alert.repository.AlertRepository;
 import com.ssafy.droneisr.support.AlertApiTestSupport;
+import com.ssafy.droneisr.support.TestAuthConfig;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,12 +33,12 @@ class AlertActionApiTest extends AlertApiTestSupport {
                 .andExpect(jsonPath("$.alertId").value(id))
                 .andExpect(jsonPath("$.status").value("APPROVED"));
 
-        // 상세 조회에 상태와 이력이 보인다. operator는 요청에 없고 서버가 채운다(로그인 전까지 고정값)
+        // 상세 조회에 상태와 이력이 보인다. operator는 요청에 없고 서버가 로그인 토큰의 이름으로 채운다
         mvc.perform(get("/api/alerts/{id}", id))
                 .andExpect(jsonPath("$.status").value("APPROVED"))
                 .andExpect(jsonPath("$.actions.length()").value(1))
                 .andExpect(jsonPath("$.actions[0].actionType").value("APPROVE"))
-                .andExpect(jsonPath("$.actions[0].operator").value("지휘관"))
+                .andExpect(jsonPath("$.actions[0].operator").value(TestAuthConfig.COMMANDER_NAME))
                 .andExpect(jsonPath("$.actions[0].memo").value("감시 강화"));
     }
 
