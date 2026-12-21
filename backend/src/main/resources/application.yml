@@ -15,7 +15,8 @@ isr:
   throttle-window: 30s         # 같은 droneId + trackId 중복 경보 방지
   delayed-threshold: 5s        # 지연 수신 판정 (received_at - detected_at)
   report-timeout: 15s          # Spring → AI /api/report 호출 제한
-  report-context-window: 30s   # 보고 요청에 함께 넣는 최근 경보 범위 (07 #4 결정 대기)
+  report-interval: 10s         # 보고 타이머. 한 바퀴(모든 드론)가 끝난 뒤 쉬는 시간(fixedDelay, 07 #17)
+  report-max-alerts: 50        # 보고 요청 alerts 최대 건수(탐지 시각 최신순, 07 #18)
   ai-base-url: ${AI_BASE_URL:http://localhost:8000}
   seed-drones:
     - UAV-01

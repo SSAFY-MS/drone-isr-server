@@ -49,7 +49,7 @@ class LinkMonitorTest {
         when(droneRepository.findAll()).thenReturn(List.of(Drone.register(UAV, UAV)));   // CONNECTED 드론 1대
 
         IsrProperties props = new IsrProperties(Duration.ofSeconds(3), Duration.ofSeconds(30), Duration.ofSeconds(5),
-                Duration.ofSeconds(15), Duration.ofSeconds(30), "http://localhost:8000", List.of());
+                Duration.ofSeconds(15), Duration.ofSeconds(10), 50, "http://localhost:8000", List.of());
         monitor = new LinkMonitor(recorder, droneRepository, props, clock);
         monitor.loadDrones();   // 기동 시각 T0를 lastSeen으로
     }
