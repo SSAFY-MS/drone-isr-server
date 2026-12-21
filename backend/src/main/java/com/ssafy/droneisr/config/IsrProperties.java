@@ -5,6 +5,7 @@ import java.util.List;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
@@ -19,7 +20,8 @@ public record IsrProperties(
         @NotNull Duration throttleWindow,
         @NotNull Duration delayedThreshold,
         @NotNull Duration reportTimeout,
-        @NotNull Duration reportContextWindow,
+        @NotNull Duration reportInterval,
+        @Positive int reportMaxAlerts,
         @NotBlank String aiBaseUrl,
         List<String> seedDrones
 ) {
