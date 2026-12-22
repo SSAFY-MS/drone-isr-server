@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- MemberRepository의 MyBatis 구현. 두 DB(PostgreSQL, MySQL)에서 같은 SQL을 쓴다 -->
+<mapper namespace="com.ssafy.droneisr.member.repository.mybatis.MemberMapper">
+
+    <resultMap id="memberMap" type="com.ssafy.droneisr.member.domain.Member">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="passwordHash" column="password_hash"/>
+        <result property="name" column="name"/>
+        <result property="role" column="role"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="columns">id, username, password_hash, name, role, status, created_at, updated_at</sql>
+
+    <select id="findById" resultMap="memberMap">
+        SELECT <include refid="columns"/> FROM member WHERE id = #{id}
+    </select>
+
+    <select id="findByUsername" resultMap="memberMap">
+        SELECT <include refid="columns"/> FROM member WHERE username = #{username}
+    </select>
+
+    <select id="existsByUsername" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM member WHERE username = #{username})
+    </select>
+
+    <select id="findAllByOrderByIdAsc" resultMap="memberMap">
+        SELECT <include refid="columns"/> FROM member ORDER BY id
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO member (username, password_hash, name, role, status, created_at, updated_at)
+        VALUES (#{username}, #{passwordHash}, #{name}, #{role}, #{status}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="update">
+        UPDATE member
+        SET password_hash = #{passwordHash}, name = #{name}, role = #{role}, status = #{status}, updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+</mapper>

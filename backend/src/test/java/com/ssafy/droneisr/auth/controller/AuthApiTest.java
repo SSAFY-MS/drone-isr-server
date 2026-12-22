@@ -18,7 +18,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 /**
  * B08 로그인 API. 다른 API 테스트와 달리 기본 토큰(TestAuthConfig)을 붙이지 않고,
- * 실제로 로그인해서 받은 토큰으로 요청한다. 계정은 application.yml 기본값(commander / commander1234 / 지휘관A)이다.
+ * 실제로 로그인해서 받은 토큰으로 요청한다. 계정은 기동할 때 application.yml 기본값으로 만든 지휘관이다(MemberSeeder).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -34,7 +34,8 @@ class AuthApiTest {
         mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("commander"))
-                .andExpect(jsonPath("$.name").value("지휘관A"));
+                .andExpect(jsonPath("$.name").value("지휘관A"))
+                .andExpect(jsonPath("$.role").value("COMMANDER"));
     }
 
     @Test
@@ -67,6 +68,7 @@ class AuthApiTest {
         String body = postLogin("commander", "commander1234").andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("commander"))
                 .andExpect(jsonPath("$.name").value("지휘관A"))
+                .andExpect(jsonPath("$.role").value("COMMANDER"))
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.accessToken");
     }

@@ -26,7 +26,7 @@ public class AuthController {
 
     private final AuthService authService;
 
-    // 맞으면 200 {accessToken, username, name}, 틀리면 401
+    // 맞으면 200 {accessToken, username, name, role}, 틀리거나 탈퇴한 계정이면 401
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
@@ -38,9 +38,9 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
-    // 토큰이 유효하면 누구인지 돌려준다. @AuthenticationPrincipal은 필터가 검사를 마친 토큰이다
+    // 본인의 아이디, 이름, 권한(F1306). @AuthenticationPrincipal은 필터가 검사를 마친 토큰이다
     @GetMapping("/me")
     public MeResponse me(@AuthenticationPrincipal Jwt jwt) {
-        return MeResponse.of(jwt);
+        return authService.me(jwt.getSubject());
     }
 }

@@ -11,7 +11,7 @@ import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Component;
 
 // STOMP 접속(CONNECT) 때 토큰을 검사한다. 브라우저 WebSocket은 HTTP 헤더를 붙일 수 없어서
@@ -21,6 +21,7 @@ import org.springframework.stereotype.Component;
 public class StompAuthInterceptor implements ChannelInterceptor {
 
     private final JwtDecoder jwtDecoder;
+    private final MemberAuthenticationConverter memberConverter;
 
     @Override
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
@@ -33,8 +34,9 @@ public class StompAuthInterceptor implements ChannelInterceptor {
             throw new MessageDeliveryException("로그인이 필요하다");
         }
         try {
-            accessor.setUser(new JwtAuthenticationToken(jwtDecoder.decode(header.substring("Bearer ".length()))));
-        } catch (JwtException e) {
+            // 서명, 만료를 본 뒤 회원이 있고 ACTIVE인지도 본다(탈퇴한 계정의 토큰으로는 실시간 알림을 받지 못한다)
+            accessor.setUser(memberConverter.convert(jwtDecoder.decode(header.substring("Bearer ".length()))));
+        } catch (JwtException | AuthenticationException e) {
             throw new MessageDeliveryException("토큰이 유효하지 않다");
         }
         return message;

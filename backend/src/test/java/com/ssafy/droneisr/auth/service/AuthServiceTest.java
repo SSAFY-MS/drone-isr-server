@@ -8,6 +8,9 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 import javax.crypto.spec.SecretKeySpec;
 
@@ -17,32 +20,45 @@ import com.ssafy.droneisr.auth.dto.LoginResponse;
 import com.ssafy.droneisr.common.error.BusinessException;
 import com.ssafy.droneisr.common.error.ErrorCode;
 import com.ssafy.droneisr.config.AuthProperties;
+import com.ssafy.droneisr.member.domain.Member;
+import com.ssafy.droneisr.member.domain.MemberRole;
+import com.ssafy.droneisr.member.domain.MemberStatus;
+import com.ssafy.droneisr.member.repository.MemberRepository;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
-/** 로그인 판단과 토큰 내용. 스프링 없이 AuthService만 만들어 본다. */
+/** 로그인 판단과 토큰 내용. 스프링 없이 AuthService와 메모리 저장소만 만들어 본다. */
 class AuthServiceTest {
 
     private static final String SECRET = "test-secret-0123456789abcdef0123456789";
     private static final Instant NOW = Instant.parse("2026-12-19T00:00:00Z");
-    private static final AuthProperties PROPS =
-            new AuthProperties("commander", "pass1234", "지휘관A", SECRET, Duration.ofHours(8));
+    private static final AuthProperties PROPS = new AuthProperties("commander", "pass1234", "지휘관A",
+            "admin", "admin1234", "관리자", SECRET, Duration.ofHours(8));
 
+    private final PasswordEncoder encoder = new BCryptPasswordEncoder(4);   // 테스트라 빠르게
+    private final MemoryMembers members = new MemoryMembers();
     private final SecretKeySpec key = new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-    private final AuthService authService = new AuthService(PROPS,
+    private final AuthService authService = new AuthService(members, encoder, PROPS,
             new NimbusJwtEncoder(new ImmutableSecret<>(key)), Clock.fixed(NOW, ZoneOffset.UTC));
 
+    AuthServiceTest() {
+        members.insert(Member.join("commander", encoder.encode("pass1234"), "지휘관A", MemberRole.COMMANDER, NOW));
+    }
+
     @Test
-    void 맞으면_아이디와_이름과_토큰을_준다() {
+    void 맞으면_아이디와_이름과_권한과_토큰을_준다() {
         LoginResponse res = authService.login(new LoginRequest("commander", "pass1234"));
 
         assertThat(res.username()).isEqualTo("commander");
         assertThat(res.name()).isEqualTo("지휘관A");
+        assertThat(res.role()).isEqualTo(MemberRole.COMMANDER);
         assertThat(res.accessToken()).isNotBlank();
     }
 
@@ -75,5 +91,50 @@ class AuthServiceTest {
         assertThatThrownBy(() -> authService.login(new LoginRequest("nobody", "pass1234")))
                 .isInstanceOf(BusinessException.class)
                 .hasMessage("아이디 또는 비밀번호가 틀렸다");
+    }
+
+    @Test
+    void 탈퇴한_계정은_비밀번호가_맞아도_같은_UNAUTHORIZED다() {
+        Member member = members.findByUsername("commander").orElseThrow();
+        member.changeStatus(MemberStatus.INACTIVE, NOW);
+
+        assertThatThrownBy(() -> authService.login(new LoginRequest("commander", "pass1234")))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("아이디 또는 비밀번호가 틀렸다");
+    }
+
+    // 회원 저장소의 메모리 구현(이 테스트에서만 쓴다)
+    private static final class MemoryMembers implements MemberRepository {
+
+        private final List<Member> rows = new ArrayList<>();
+
+        @Override
+        public Optional<Member> findById(Long id) {
+            return rows.stream().filter(m -> id.equals(m.getId())).findFirst();
+        }
+
+        @Override
+        public Optional<Member> findByUsername(String username) {
+            return rows.stream().filter(m -> m.getUsername().equals(username)).findFirst();
+        }
+
+        @Override
+        public boolean existsByUsername(String username) {
+            return findByUsername(username).isPresent();
+        }
+
+        @Override
+        public List<Member> findAllByOrderByIdAsc() {
+            return List.copyOf(rows);
+        }
+
+        @Override
+        public void insert(Member member) {
+            rows.add(member);
+        }
+
+        @Override
+        public void update(Member member) {
+        }
     }
 }
