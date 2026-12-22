@@ -1,11 +1,13 @@
 package com.ssafy.droneisr.auth.dto;
 
-import org.springframework.security.oauth2.jwt.Jwt;
+import com.ssafy.droneisr.member.domain.Member;
+import com.ssafy.droneisr.member.domain.MemberRole;
 
-// GET /api/auth/me 200. 새로고침한 대시보드가 보관한 토큰이 아직 유효한지, 누구인지 확인할 때 쓴다
-public record MeResponse(String username, String name) {
+// GET /api/auth/me 200. 로그인한 본인의 아이디, 이름, 권한(F1306). 본인이 볼 수 있는 정보는 이것뿐이다
+// 다른 회원의 정보와 상태는 관리자만 /api/members로 본다
+public record MeResponse(String username, String name, MemberRole role) {
 
-    public static MeResponse of(Jwt jwt) {
-        return new MeResponse(jwt.getSubject(), jwt.getClaimAsString("name"));
+    public static MeResponse of(Member member) {
+        return new MeResponse(member.getUsername(), member.getName(), member.getRole());
     }
 }

@@ -27,11 +27,15 @@ isr:
   seed-drones:
     - UAV-01
 
-# 지휘관 로그인(B08). 계정은 이것 하나다. 실제 시연 때는 환경 변수로 비밀번호와 키를 바꾼다
+# 로그인(B08, F1309). 처음 기동할 때 member 테이블에 아래 두 계정이 없으면 만든다(MemberSeeder).
+# 그 뒤 계정 추가·수정·탈퇴는 관리자가 회원 관리 화면에서 한다. 저장소가 공개라 실제 시연 때는 환경 변수로 비밀번호와 키를 바꾼다
 auth:
-  username: ${COMMANDER_USERNAME:commander}
+  username: ${COMMANDER_USERNAME:commander}            # 지휘관(COMMANDER)
   password: ${COMMANDER_PASSWORD:commander1234}
   name: ${COMMANDER_NAME:지휘관A}
+  admin-username: ${ADMIN_USERNAME:admin}               # 관리자(ADMIN)
+  admin-password: ${ADMIN_PASSWORD:admin1234}
+  admin-name: ${ADMIN_NAME:관리자}
   jwt-secret: ${JWT_SECRET:local-dev-secret-change-me-0123456789abcdef}   # HS256 서명 키, 32바이트 이상
   token-ttl: 8h                # 토큰 유효 시간(근무 한 번)
 

@@ -57,3 +57,16 @@ CREATE TABLE IF NOT EXISTS situation_report (
     CONSTRAINT uq_situation_report_alert UNIQUE (alert_id),
     CONSTRAINT fk_situation_report_alert FOREIGN KEY (alert_id) REFERENCES alert (id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+-- 대시보드 사용자(F1305~F1309). 비밀번호는 BCrypt 해시, 탈퇴는 status = INACTIVE
+CREATE TABLE IF NOT EXISTS member (
+    id            BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    username      VARCHAR(32)  NOT NULL,
+    password_hash VARCHAR(100) NOT NULL,
+    name          VARCHAR(50)  NOT NULL,
+    role          VARCHAR(16)  NOT NULL,
+    status        VARCHAR(16)  NOT NULL,
+    created_at    DATETIME(6)  NOT NULL,
+    updated_at    DATETIME(6)  NOT NULL,
+    CONSTRAINT uq_member_username UNIQUE (username)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

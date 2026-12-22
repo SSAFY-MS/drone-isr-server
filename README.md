@@ -23,3 +23,23 @@ DB 접근 방식은 설정값 `isr.persistence` 하나로 고른다(환경 변�
 $env:PERSISTENCE = 'jpa'; .\gradlew.bat bootRun     # JPA로 실행
 .\gradlew.bat test -Ppersistence=jpa              # 테스트를 JPA로(기본은 mybatis)
 ```
+
+## 계정과 권한 (회원 관리)
+
+계정은 `member` 테이블에 있고 비밀번호는 BCrypt 해시로만 저장한다. 처음 기동할 때 아래 두 계정이 없으면 만든다(`member/service/MemberSeeder`). 그 뒤의 추가, 수정, 탈퇴는 관리자가 대시보드의 회원 관리 화면에서 한다.
+
+| 권한 | 설정값(환경 변수) | 할 수 있는 것 |
+|---|---|---|
+| 관리자 `ADMIN` | `auth.admin-*` (`ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_NAME`) | 관제 화면 전체와 회원 관리(`/api/members`) |
+| 지휘관 `COMMANDER` | `auth.*` (`COMMANDER_USERNAME`, `COMMANDER_PASSWORD`, `COMMANDER_NAME`) | 관제 화면. 본인 정보는 `GET /api/auth/me`(아이디, 이름, 권한)만 본다 |
+
+| API (관리자만, 아니면 403 `FORBIDDEN`) | 내용 |
+|---|---|
+| `GET /api/members`, `GET /api/members/{id}` | 목록(가입 순), 상세. 비밀번호 해시는 나가지 않는다 |
+| `POST /api/members` | 가입 처리 `{username, password, name, role}` → 201. 아이디가 있으면 409 `USERNAME_TAKEN` |
+| `PATCH /api/members/{id}` | 보낸 값만 바꾼다 `{name?, role?, password?, status?}`. 아이디는 바꿀 수 없다 |
+| `DELETE /api/members/{id}` | 탈퇴 처리(`status = INACTIVE`, 행은 남긴다) → 204. `PATCH {status: "ACTIVE"}`로 되살린다 |
+
+- 권한과 탈퇴 여부는 토큰이 아니라 요청마다 DB에서 읽는다(`config/MemberAuthenticationConverter`). 권한을 바꾸거나 탈퇴 처리하면 이미 받은 토큰에도 바로 반영된다(탈퇴한 계정은 401).
+- 관리자는 자기 계정의 권한과 상태를 바꿀 수 없다(409 `SELF_CHANGE_NOT_ALLOWED`). 관리자가 아무도 없게 되는 것을 막는다.
+- 저장소가 공개라 기본 비밀번호는 로컬용이다. 시연 PC에서는 환경 변수로 `ADMIN_PASSWORD`, `COMMANDER_PASSWORD`, `JWT_SECRET`을 바꾼 뒤 **처음** 기동한다(계정이 이미 있으면 설정을 바꿔도 비밀번호는 그대로다. 그때는 회원 관리 화면에서 바꾼다).
