@@ -1,4 +1,4 @@
-package com.ssafy.droneisr.alert.repository;
+package com.ssafy.droneisr.alert.repository.jpa;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -118,7 +118,7 @@ class HeartbeatApiTest extends AlertApiTestSupport {
         heartbeat(UAV, true, 14.2).andExpect(status().isNoContent());
 
         assertThat(droneRepository.findById(UAV).orElseThrow().getLinkState()).isEqualTo(LinkState.CONNECTED);
-        assertThat(linkEventRepository.findByDrone_DroneIdOrderByChangedAtAsc(UAV))
+        assertThat(linkEventRepository.findByDroneIdOrderByChangedAtAsc(UAV))
                 .extracting(LinkEvent::getState)
                 .containsExactly(LinkEventType.LINK_LOST, LinkEventType.RECOVERED);
         // B04가 받아 푸시할 이벤트도 전이마다 1번씩 나갔다

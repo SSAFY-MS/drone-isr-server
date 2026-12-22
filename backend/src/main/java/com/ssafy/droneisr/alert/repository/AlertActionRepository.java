@@ -4,9 +4,12 @@ import java.util.List;
 
 import com.ssafy.droneisr.alert.domain.AlertAction;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+/** 대응 이력(감사 로그) 저장소. 추가만 한다. 구현은 {@link AlertRepository}와 같이 스위치로 고른다. */
+public interface AlertActionRepository {
 
-public interface AlertActionRepository extends JpaRepository<AlertAction, Long> {
+    /** 저장하고 만들어진 id를 action에 채운다. */
+    void insert(AlertAction action);
 
-    List<AlertAction> findByAlert_IdOrderByActedAtAsc(Long alertId);
+    /** 대응 시각 순. */
+    List<AlertAction> findByAlertIdOrderByActedAtAsc(Long alertId);
 }

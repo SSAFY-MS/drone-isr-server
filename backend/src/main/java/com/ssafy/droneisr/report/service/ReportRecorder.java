@@ -50,7 +50,10 @@ public class ReportRecorder {
     @Transactional
     public void complete(ReportBatch batch, String summary, int latencyMs) {
         List<SituationReport> reports = stillPending(batch);
-        reports.forEach(r -> r.done(summary, latencyMs));
+        reports.forEach(r -> {
+            r.done(summary, latencyMs);
+            reportRepository.update(r);
+        });
         publish(batch.droneId(), reports, summary, ReportStatus.DONE);
     }
 
@@ -58,13 +61,16 @@ public class ReportRecorder {
     @Transactional
     public void fail(ReportBatch batch) {
         List<SituationReport> reports = stillPending(batch);
-        reports.forEach(SituationReport::fail);
+        reports.forEach(r -> {
+            r.fail();
+            reportRepository.update(r);
+        });
         publish(batch.droneId(), reports, null, ReportStatus.FAILED);
     }
 
     // 호출하는 동안 상태가 바뀐 보고서는 건드리지 않는다(지금은 바꾸는 곳이 없지만 덮어쓰지 않도록)
     private List<SituationReport> stillPending(ReportBatch batch) {
-        return reportRepository.findAllById(batch.reportIds()).stream()
+        return reportRepository.findByIdIn(batch.reportIds()).stream()
                 .filter(r -> r.getStatus() == ReportStatus.PENDING)
                 .toList();
     }

@@ -30,7 +30,7 @@ class AlertReceiveApiTest extends AlertApiTestSupport {
         assertThat(alertRepository.count()).isEqualTo(1);
         Alert saved = alertRepository.findAll().get(0);
         assertThat(saved.getStatus()).isEqualTo(AlertStatus.NEW);
-        assertThat(reportRepository.findByAlert_Id(saved.getId()).orElseThrow().getStatus())
+        assertThat(reportRepository.findByAlertId(saved.getId()).orElseThrow().getStatus())
                 .isEqualTo(ReportStatus.PENDING);
     }
 

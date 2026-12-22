@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- LinkEventRepository의 MyBatis 구현 -->
+<mapper namespace="com.ssafy.droneisr.drone.repository.mybatis.LinkEventMapper">
+
+    <resultMap id="linkEventMap" type="com.ssafy.droneisr.drone.domain.LinkEvent">
+        <id property="id" column="id"/>
+        <result property="state" column="state"/>
+        <result property="changedAt" column="changed_at"/>
+        <association property="drone" columnPrefix="d_"
+                     resultMap="com.ssafy.droneisr.drone.repository.mybatis.DroneMapper.droneMap"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO link_event (drone_id, state, changed_at) VALUES (#{drone.droneId}, #{state}, #{changedAt})
+    </insert>
+
+    <select id="findByDroneIdOrderByChangedAtAsc" resultMap="linkEventMap">
+        SELECT e.id, e.state, e.changed_at,
+               d.drone_id AS d_drone_id, d.name AS d_name, d.link_state AS d_link_state, d.last_seen_at AS d_last_seen_at
+        FROM link_event e JOIN drone d ON d.drone_id = e.drone_id
+        WHERE e.drone_id = #{droneId}
+        ORDER BY e.changed_at, e.id
+    </select>
+</mapper>

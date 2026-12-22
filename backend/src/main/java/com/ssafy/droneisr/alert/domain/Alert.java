@@ -67,7 +67,8 @@ public class Alert {
     @Column(nullable = false, length = 16)
     private AlertStatus status;
 
-    @Column(nullable = false)
+    // delayed는 MySQL 예약어라 백틱으로 감싼다. Hibernate가 DB에 맞는 따옴표(PostgreSQL "delayed", MySQL `delayed`)로 바꾼다
+    @Column(name = "`delayed`", nullable = false)
     private boolean delayed;
 
     @Column(name = "detected_at", nullable = false)

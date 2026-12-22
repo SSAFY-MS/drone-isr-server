@@ -37,8 +37,9 @@ public class AlertActionService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.ALERT_NOT_FOUND, "없는 경보다: " + alertId));
 
         alert.handle(req.actionType());
-        AlertAction action = actionRepository.save(
-                AlertAction.of(alert, req.actionType(), operator, req.memo(), Instant.now(clock)));
+        alertRepository.update(alert);
+        AlertAction action = AlertAction.of(alert, req.actionType(), operator, req.memo(), Instant.now(clock));
+        actionRepository.insert(action);
 
         events.publishEvent(new AlertHandledEvent(alertId));
         return AlertActionResponse.of(action);

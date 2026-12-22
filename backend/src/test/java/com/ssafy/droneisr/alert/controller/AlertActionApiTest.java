@@ -60,7 +60,7 @@ class AlertActionApiTest extends AlertApiTestSupport {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("ALERT_ALREADY_HANDLED"));
 
-        assertThat(actionRepository.findByAlert_IdOrderByActedAtAsc(id)).hasSize(1);
+        assertThat(actionRepository.findByAlertIdOrderByActedAtAsc(id)).hasSize(1);
         assertThat(alertRepository.findById(id)).get().extracting(Alert::getStatus).hasToString("APPROVED");
     }
 
@@ -79,7 +79,7 @@ class AlertActionApiTest extends AlertApiTestSupport {
         act(id, "{\"memo\":\"감시\"}").andExpect(badRequest());                // actionType 없음
         act(id, "{\"actionType\":\"APPROVE\",\"memo\":\"" + "가".repeat(501) + "\"}").andExpect(badRequest());
 
-        assertThat(actionRepository.findByAlert_IdOrderByActedAtAsc(id)).isEmpty();
+        assertThat(actionRepository.findByAlertIdOrderByActedAtAsc(id)).isEmpty();
     }
 
     // ── 보조 ───────────────────────────────────────────────

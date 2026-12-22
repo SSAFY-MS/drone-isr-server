@@ -6,11 +6,16 @@ spring:
   jpa:
     open-in-view: false
 
+# DB 접근 방식은 isr.persistence 하나로 고른다(config/PersistenceSwitch). 쓰는 SQL은 DB_URL의 DB로 정해진다(config/MyBatisConfig)
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+
 server:
   port: 8080
 
 # 이름과 값은 docs specs/04-api.md 7절 "설정값"과 1:1로 맞춘다
 isr:
+  persistence: ${PERSISTENCE:mybatis}   # mybatis(기본, JPA 꺼짐) | jpa(MyBatis 꺼짐, ddl-auto로 스키마)
   link-lost-threshold: 3s      # 통신 두절 판정
   throttle-window: 30s         # 같은 droneId + trackId 중복 경보 방지
   delayed-threshold: 5s        # 지연 수신 판정 (received_at - detected_at)
@@ -36,12 +41,12 @@ spring:
     activate:
       on-profile: local
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/drone}
+    url: ${DB_URL:jdbc:mysql://localhost:3307/drone?connectionTimeZone=UTC}   # 기본 MySQL(docker-compose, 3307). connectionTimeZone=UTC로 두 방식이 같은 시각을 읽는다. PostgreSQL도 된다: jdbc:postgresql://localhost:5432/drone
     username: ${DB_USERNAME:drone}
     password: ${DB_PASSWORD:drone}
   jpa:
     hibernate:
-      ddl-auto: update        # 시연 전에는 create로 바꿔 데이터를 비운다
+      ddl-auto: update        # jpa 모드에서만 쓴다. 시연 전에는 create로 바꿔 데이터를 비운다
     properties:
       hibernate:
         format_sql: true

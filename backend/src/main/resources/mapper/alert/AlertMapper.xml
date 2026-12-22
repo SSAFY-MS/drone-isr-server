@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  AlertRepository의 MyBatis 구현.
+  DB마다 다른 SQL은 databaseId로 고른다(MyBatisConfig의 DatabaseIdProvider가 접속한 DB로 정한다).
+  delayed는 MySQL의 예약어라 MySQL에서만 백틱으로 감싼다. databaseId가 맞는 조각이 있으면 그것을, 없으면 databaseId 없는 조각을 쓴다.
+-->
+<mapper namespace="com.ssafy.droneisr.alert.repository.mybatis.AlertMapper">
+
+    <sql id="delayedColumn" databaseId="mysql">`delayed`</sql>
+    <sql id="delayedColumn">delayed</sql>
+
+    <resultMap id="alertMap" type="com.ssafy.droneisr.alert.domain.Alert">
+        <id property="id" column="id"/>
+        <result property="trackId" column="track_id"/>
+        <result property="frameId" column="frame_id"/>
+        <result property="className" column="class_name"/>
+        <result property="confidence" column="confidence"/>
+        <result property="bbox" column="bbox"/>
+        <result property="status" column="status"/>
+        <result property="delayed" column="delayed"/>
+        <result property="detectedAt" column="detected_at"/>
+        <result property="receivedAt" column="received_at"/>
+        <association property="drone" columnPrefix="d_"
+                     resultMap="com.ssafy.droneisr.drone.repository.mybatis.DroneMapper.droneMap"/>
+    </resultMap>
+
+    <!-- 경보와 드론을 함께 읽는다. 다른 매퍼(보고서)는 columnPrefix를 붙여 다시 쓴다 -->
+    <sql id="alertColumns">
+        a.id, a.track_id, a.frame_id, a.class_name, a.confidence, a.bbox, a.status,
+        a.<include refid="com.ssafy.droneisr.alert.repository.mybatis.AlertMapper.delayedColumn"/>,
+        a.detected_at, a.received_at,
+        d.drone_id AS d_drone_id, d.name AS d_name, d.link_state AS d_link_state, d.last_seen_at AS d_last_seen_at
+    </sql>
+
+    <sql id="searchWhere">
+        <where>
+            <if test="cond.droneId != null and cond.droneId != ''">AND a.drone_id = #{cond.droneId}</if>
+            <if test="cond.status != null">AND a.status = #{cond.status}</if>
+            <if test="cond.from != null">
+                <bind name="fromAt" value="cond.from.toInstant()"/>
+                AND a.detected_at &gt;= #{fromAt}
+            </if>
+            <if test="cond.to != null">
+                <bind name="toAt" value="cond.to.toInstant()"/>
+                AND a.detected_at &lt;= #{toAt}
+            </if>
+        </where>
+    </sql>
+
+    <select id="findById" resultMap="alertMap">
+        SELECT <include refid="alertColumns"/>
+        FROM alert a JOIN drone d ON d.drone_id = a.drone_id
+        WHERE a.id = #{id}
+    </select>
+
+    <select id="findByIdForUpdate" resultMap="alertMap">
+        SELECT <include refid="alertColumns"/>
+        FROM alert a JOIN drone d ON d.drone_id = a.drone_id
+        WHERE a.id = #{id}
+        FOR UPDATE
+    </select>
+
+    <select id="existsByIdempotencyKey" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM alert WHERE drone_id = #{droneId} AND track_id = #{trackId} AND frame_id = #{frameId})
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO alert (drone_id, track_id, frame_id, class_name, confidence, bbox, status,
+                           <include refid="delayedColumn"/>, detected_at, received_at)
+        VALUES (#{drone.droneId}, #{trackId}, #{frameId}, #{className}, #{confidence}, #{bbox}, #{status},
+                #{delayed}, #{detectedAt}, #{receivedAt})
+    </insert>
+
+    <update id="update">
+        UPDATE alert SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <select id="search" resultMap="alertMap">
+        SELECT <include refid="alertColumns"/>
+        FROM alert a JOIN drone d ON d.drone_id = a.drone_id
+        <include refid="searchWhere"/>
+        ORDER BY a.detected_at DESC, a.id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countMatching" resultType="long">
+        <!-- 인자가 하나면 MyBatis가 이름(cond)을 붙이지 않으므로 search와 같은 조각을 쓰도록 이름을 붙인다 -->
+        <bind name="cond" value="_parameter"/>
+        SELECT COUNT(*) FROM alert a <include refid="searchWhere"/>
+    </select>
+
+    <select id="findAll" resultMap="alertMap">
+        SELECT <include refid="alertColumns"/>
+        FROM alert a JOIN drone d ON d.drone_id = a.drone_id
+        ORDER BY a.id
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM alert
+    </select>
+</mapper>
