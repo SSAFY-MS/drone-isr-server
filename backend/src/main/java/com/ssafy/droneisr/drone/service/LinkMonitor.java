@@ -54,7 +54,7 @@ public class LinkMonitor {
     @EventListener(ApplicationReadyEvent.class)
     public synchronized void loadDrones() {
         Instant now = clock.instant();
-        for (Drone drone : droneRepository.findAll()) {
+        for (Drone drone : droneRepository.findAllByOrderByDroneIdAsc()) {
             links.put(drone.getDroneId(), new Link(drone.getLinkState(), now));
         }
     }

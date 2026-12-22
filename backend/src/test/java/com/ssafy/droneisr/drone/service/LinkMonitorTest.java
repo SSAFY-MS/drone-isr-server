@@ -46,7 +46,7 @@ class LinkMonitorTest {
         clock = new MutableClock(T0);
         recorder = mock(LinkRecorder.class);              // 아무 일도 안 하고, 불린 기록만 남긴다
         droneRepository = mock(DroneRepository.class);
-        when(droneRepository.findAll()).thenReturn(List.of(Drone.register(UAV, UAV)));   // CONNECTED 드론 1대
+        when(droneRepository.findAllByOrderByDroneIdAsc()).thenReturn(List.of(Drone.register(UAV, UAV)));   // CONNECTED 드론 1대
 
         IsrProperties props = new IsrProperties(Duration.ofSeconds(3), Duration.ofSeconds(30), Duration.ofSeconds(5),
                 Duration.ofSeconds(15), Duration.ofSeconds(10), 50, "http://localhost:11434", "qwen3:4b", List.of());
@@ -188,7 +188,7 @@ class LinkMonitorTest {
 
     @Test
     void 한_드론의_기록_실패가_다른_드론_검사를_막지_않는다() {
-        when(droneRepository.findAll()).thenReturn(List.of(Drone.register("UAV-01", "UAV-01"),
+        when(droneRepository.findAllByOrderByDroneIdAsc()).thenReturn(List.of(Drone.register("UAV-01", "UAV-01"),
                 Drone.register("UAV-02", "UAV-02")));
         monitor.loadDrones();
         doThrow(new BusinessException(ErrorCode.DRONE_NOT_FOUND))   // UAV-01은 계속 실패

@@ -8,7 +8,6 @@ import com.ssafy.droneisr.drone.service.LinkMonitor;
 
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -23,7 +22,7 @@ public class DroneStatusController {
     // 드론 ID순. 상태와 마지막 수신 시각은 DB에서, fps는 메모리(LinkMonitor)에서 가져와 합친다
     @GetMapping("/api/drones/status")
     public List<DroneStatusResponse> getDroneStatuses() {
-        return droneRepository.findAll(Sort.by("droneId"))
+        return droneRepository.findAllByOrderByDroneIdAsc()
                 .stream()
                 .map(drone -> DroneStatusResponse.of(drone, linkMonitor.fpsOf(drone.getDroneId())))
                 .toList();

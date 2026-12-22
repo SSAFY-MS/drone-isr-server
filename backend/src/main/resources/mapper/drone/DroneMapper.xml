@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- DroneRepository의 MyBatis 구현. 두 DB(PostgreSQL, MySQL)에서 같은 SQL을 쓴다 -->
+<mapper namespace="com.ssafy.droneisr.drone.repository.mybatis.DroneMapper">
+
+    <!-- 다른 매퍼가 columnPrefix로 다시 쓴다(경보의 drone) -->
+    <resultMap id="droneMap" type="com.ssafy.droneisr.drone.domain.Drone">
+        <id property="droneId" column="drone_id"/>
+        <result property="name" column="name"/>
+        <result property="linkState" column="link_state"/>
+        <result property="lastSeenAt" column="last_seen_at"/>
+    </resultMap>
+
+    <select id="findById" resultMap="droneMap">
+        SELECT drone_id, name, link_state, last_seen_at FROM drone WHERE drone_id = #{droneId}
+    </select>
+
+    <select id="existsById" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM drone WHERE drone_id = #{droneId})
+    </select>
+
+    <select id="findAllByOrderByDroneIdAsc" resultMap="droneMap">
+        SELECT drone_id, name, link_state, last_seen_at FROM drone ORDER BY drone_id
+    </select>
+
+    <insert id="insert">
+        INSERT INTO drone (drone_id, name, link_state, last_seen_at)
+        VALUES (#{droneId}, #{name}, #{linkState}, #{lastSeenAt})
+    </insert>
+
+    <update id="update">
+        UPDATE drone SET name = #{name}, link_state = #{linkState}, last_seen_at = #{lastSeenAt}
+        WHERE drone_id = #{droneId}
+    </update>
+</mapper>

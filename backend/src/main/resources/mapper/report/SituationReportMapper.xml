@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- SituationReportRepository의 MyBatis 구현. 보고서는 언제나 경보(와 드론)를 함께 읽는다 -->
+<mapper namespace="com.ssafy.droneisr.report.repository.mybatis.SituationReportMapper">
+
+    <resultMap id="reportMap" type="com.ssafy.droneisr.report.domain.SituationReport">
+        <id property="id" column="r_id"/>
+        <result property="summary" column="r_summary"/>
+        <result property="status" column="r_status"/>
+        <result property="latencyMs" column="r_latency_ms"/>
+        <result property="createdAt" column="r_created_at"/>
+        <association property="alert"
+                     resultMap="com.ssafy.droneisr.alert.repository.mybatis.AlertMapper.alertMap"/>
+    </resultMap>
+
+    <sql id="reportSelect">
+        SELECT r.id AS r_id, r.summary AS r_summary, r.status AS r_status, r.latency_ms AS r_latency_ms,
+               r.created_at AS r_created_at,
+               <include refid="com.ssafy.droneisr.alert.repository.mybatis.AlertMapper.alertColumns"/>
+        FROM situation_report r
+        JOIN alert a ON a.id = r.alert_id
+        JOIN drone d ON d.drone_id = a.drone_id
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO situation_report (alert_id, summary, status, latency_ms, created_at)
+        VALUES (#{alert.id}, #{summary}, #{status}, #{latencyMs}, #{createdAt})
+    </insert>
+
+    <update id="update">
+        UPDATE situation_report SET summary = #{summary}, latency_ms = #{latencyMs}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findByAlertId" resultMap="reportMap">
+        <include refid="reportSelect"/>
+        WHERE r.alert_id = #{alertId}
+    </select>
+
+    <select id="findByAlertIdIn" resultMap="reportMap">
+        <include refid="reportSelect"/>
+        WHERE r.alert_id IN
+        <foreach collection="alertIds" item="alertId" open="(" separator="," close=")">#{alertId}</foreach>
+    </select>
+
+    <select id="findByIdIn" resultMap="reportMap">
+        <include refid="reportSelect"/>
+        WHERE r.id IN
+        <foreach collection="ids" item="reportId" open="(" separator="," close=")">#{reportId}</foreach>
+    </select>
+
+    <select id="findWithAlertByDroneAndStatus" resultMap="reportMap">
+        <include refid="reportSelect"/>
+        WHERE a.drone_id = #{droneId} AND r.status = #{status}
+        ORDER BY a.detected_at DESC, a.id DESC
+    </select>
+</mapper>

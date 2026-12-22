@@ -57,7 +57,7 @@ class AlertActionConcurrencyTest extends AlertApiTestSupport {
         } finally {
             pool.shutdown();
         }
-        assertThat(actionRepository.findByAlert_IdOrderByActedAtAsc(id)).hasSize(1);
+        assertThat(actionRepository.findByAlertIdOrderByActedAtAsc(id)).hasSize(1);
     }
 
     private int act(Long id, String actionType) throws Exception {

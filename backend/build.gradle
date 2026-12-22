@@ -27,12 +27,14 @@ repositories {
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.4'   // isr.persistence 스위치로 JPA와 둘 중 하나만 쓴다
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'   // JWT 발급(JwtEncoder)과 검사(JwtDecoder)
 
     runtimeOnly 'org.postgresql:postgresql'
+    runtimeOnly 'com.mysql:mysql-connector-j'
     runtimeOnly 'com.h2database:h2'
 
     compileOnly 'org.projectlombok:lombok'
@@ -46,4 +48,8 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+    // 두 방식을 모두 검사한다: ./gradlew test (mybatis), ./gradlew test -Ppersistence=jpa
+    if (project.hasProperty('persistence')) {
+        systemProperty 'isr.persistence', project.property('persistence')
+    }
 }

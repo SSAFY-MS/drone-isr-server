@@ -14,7 +14,6 @@ import com.ssafy.droneisr.report.client.ReportResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import org.springframework.data.domain.Sort;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -37,7 +36,7 @@ public class ReportService {
     // 테스트에서는 isr.scheduling-enabled=false로 꺼지고, 테스트가 runOnce()를 직접 부른다(SchedulingConfig)
     @Scheduled(fixedDelayString = "${isr.report-interval}", initialDelayString = "${isr.report-interval}")
     public void runOnce() {
-        List<String> droneIds = droneRepository.findAll(Sort.by("droneId")).stream().map(Drone::getDroneId).toList();
+        List<String> droneIds = droneRepository.findAllByOrderByDroneIdAsc().stream().map(Drone::getDroneId).toList();
         for (String droneId : droneIds) {
             try {
                 reportFor(droneId);

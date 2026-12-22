@@ -34,7 +34,9 @@ public class LinkRecorder {
     // 신호를 받을 때마다: 마지막 수신 시각을 갱신한다. 없는 드론이면 404 DRONE_NOT_FOUND.
     @Transactional
     public void touch(String droneId, Instant now) {
-        findDrone(droneId).touch(now); // 변경 감지(dirty checking)로 커밋 때 UPDATE된다. save()는 필요 없다
+        Drone drone = findDrone(droneId);
+        drone.touch(now);
+        droneRepository.update(drone);   // MyBatis에는 변경 감지가 없으므로 두 방식 모두 직접 저장한다
     }
 
     // 상태가 바뀔 때만: 드론 상태를 바꾸고, 전이 이력을 남기고, 이벤트를 발행한다.
@@ -43,9 +45,8 @@ public class LinkRecorder {
     public void record(String droneId, LinkEventType type, Instant now) {
         Drone drone = findDrone(droneId);
         drone.changeLinkState(type == LinkEventType.LINK_LOST ? LinkState.LINK_LOST : LinkState.CONNECTED);
-        linkEventRepository.save(LinkEvent.of(drone, type, now));
-        // 트랜잭션 안에서 조회한 엔티티는 JPA가 지켜보고 있다가, 값이 바뀌면 커밋할 때 알아서 UPDATE(변경 감지). touch도 동일
-        //반면 LinkEvent는 새로 만든 객체라 save()가 필요
+        droneRepository.update(drone);
+        linkEventRepository.insert(LinkEvent.of(drone, type, now));
         events.publishEvent(new LinkStateChangedEvent(droneId, type, now));
     }
 

@@ -51,7 +51,7 @@ public class AlertService {
         Drone drone = droneRepository.findById(req.droneId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.DRONE_NOT_FOUND, "없는 드론이다: " + req.droneId()));
 
-        if (alertRepository.existsByDrone_DroneIdAndTrackIdAndFrameId(req.droneId(), req.trackId(), req.frameId())) {
+        if (alertRepository.existsByIdempotencyKey(req.droneId(), req.trackId(), req.frameId())) {
             return ReceiveResult.duplicate();
         }
         if (!throttler.shouldAccept(req.droneId(), req.trackId(), now)) {
@@ -59,10 +59,11 @@ public class AlertService {
         }
         cancelThrottleOnRollback(req.droneId(), req.trackId(), now);
 
-        Alert alert = alertRepository.save(Alert.create(drone, req.trackId(), req.frameId(), req.className(),
+        Alert alert = Alert.create(drone, req.trackId(), req.frameId(), req.className(),
                 req.confidence(), req.bboxArray(), req.detectedAt().toInstant(), now,
-                properties.delayedThreshold()));
-        reportRepository.save(SituationReport.pending(alert, now));
+                properties.delayedThreshold());
+        alertRepository.insert(alert);   // id가 채워진다
+        reportRepository.insert(SituationReport.pending(alert, now));
 
         events.publishEvent(new AlertSavedEvent(alert.getId(), req.droneId()));
         return ReceiveResult.created(alert.getId());

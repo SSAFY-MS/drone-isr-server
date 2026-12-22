@@ -1,0 +1,1 @@
+org.springframework.boot.env.EnvironmentPostProcessor=com.ssafy.droneisr.config.PersistenceSwitch

@@ -29,7 +29,7 @@ public class DroneSeeder implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         for (String droneId : properties.seedDrones()) {
             if (!droneRepository.existsById(droneId)) {
-                droneRepository.save(Drone.register(droneId, droneId));
+                droneRepository.insert(Drone.register(droneId, droneId));
                 log.info("드론 등록: {}", droneId);
             }
         }
