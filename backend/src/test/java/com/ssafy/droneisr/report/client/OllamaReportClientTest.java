@@ -126,12 +126,29 @@ class OllamaReportClientTest {
     }
 
     @Test
-    void 미리_올리기는_빈_프롬프트와_keep_alive로_모델을_올린다() throws IOException {
-        start(new Reply(200, "{\"response\":\"\",\"done\":true}", 0));
+    void 미리_올리기는_보고와_같은_형태의_프롬프트로_한_번_생성한다() throws IOException {
+        // 올리기만 하면 첫 생성이 따로 느려 첫 보고가 제한 시간을 넘긴다(실제 Ollama에서 18.2초)
+        start(ok("차량 1대가 새로 포착되었다."));
 
         assertThat(client(Duration.ofSeconds(5)).warmUp()).isTrue();
-        assertThat(received.get(0).get("prompt").asText()).isEmpty();
+        assertThat(received).hasSize(1);
+        assertThat(received.get(0).get("raw").asBoolean()).isTrue();
+        assertThat(received.get(0).get("prompt").asText()).contains("새로 포착된 표적: 차량 1대").endsWith("UAV-00 구역에서 ");
         assertThat(received.get(0).get("keep_alive").asText()).isEqualTo("30m");
+    }
+
+    @Test
+    void 미리_올리기에서_문장이_비어도_생성은_돌았으므로_성공이다() throws IOException {
+        start(new Reply(200, "{\"response\":\"\",\"done_reason\":\"stop\"}", 0));
+
+        assertThat(client(Duration.ofSeconds(5)).warmUp()).isTrue();
+    }
+
+    @Test
+    void 미리_올리기에서_Ollama가_오류를_내면_실패를_알린다() throws IOException {
+        start(new Reply(404, "{\"error\":\"model not found\"}", 0));
+
+        assertThat(client(Duration.ofSeconds(5)).warmUp()).isFalse();
     }
 
     // ── 보조 ───────────────────────────────────────────────
