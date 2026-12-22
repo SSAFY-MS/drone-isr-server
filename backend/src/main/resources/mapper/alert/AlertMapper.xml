@@ -61,6 +61,10 @@
         FOR UPDATE
     </select>
 
+    <select id="existsByDroneId" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM alert WHERE drone_id = #{droneId})
+    </select>
+
     <select id="existsByIdempotencyKey" resultType="boolean">
         SELECT EXISTS (SELECT 1 FROM alert WHERE drone_id = #{droneId} AND track_id = #{trackId} AND frame_id = #{frameId})
     </select>

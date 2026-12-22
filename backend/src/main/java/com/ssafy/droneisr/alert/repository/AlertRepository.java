@@ -23,6 +23,9 @@ public interface AlertRepository {
     /** 재전송 확인(멱등 키 droneId + trackId + frameId). */
     boolean existsByIdempotencyKey(String droneId, int trackId, int frameId);
 
+    /** 이 드론의 경보가 하나라도 있는가(드론 삭제 전 확인). */
+    boolean existsByDroneId(String droneId);
+
     /** 저장하고 만들어진 id를 alert에 채운다. 멱등 키가 겹치면 DataIntegrityViolationException. */
     void insert(Alert alert);
 

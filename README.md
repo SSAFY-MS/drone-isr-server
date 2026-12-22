@@ -43,3 +43,17 @@ $env:PERSISTENCE = 'jpa'; .\gradlew.bat bootRun     # JPA로 실행
 - 권한과 탈퇴 여부는 토큰이 아니라 요청마다 DB에서 읽는다(`config/MemberAuthenticationConverter`). 권한을 바꾸거나 탈퇴 처리하면 이미 받은 토큰에도 바로 반영된다(탈퇴한 계정은 401).
 - 관리자는 자기 계정의 권한과 상태를 바꿀 수 없다(409 `SELF_CHANGE_NOT_ALLOWED`). 관리자가 아무도 없게 되는 것을 막는다.
 - 저장소가 공개라 기본 비밀번호는 로컬용이다. 시연 PC에서는 환경 변수로 `ADMIN_PASSWORD`, `COMMANDER_PASSWORD`, `JWT_SECRET`을 바꾼 뒤 **처음** 기동한다(계정이 이미 있으면 설정을 바꿔도 비밀번호는 그대로다. 그때는 회원 관리 화면에서 바꾼다).
+
+## 드론 관리 (도메인 데이터)
+
+과정 요건 F1301~F1304(작성·조회·수정·삭제)를 드론으로 채운다. 로그인한 사람은 누구나 등록하고 본다. 수정·삭제는 등록한 사람 또는 관리자만 한다(아니면 403 `FORBIDDEN`). 기동 때 넣은 초기 드론(`isr.drones`)은 등록자가 없어 관리자만 바꾼다.
+
+| API | 내용 |
+|---|---|
+| `GET /api/drones`, `GET /api/drones/{droneId}` | 목록(드론 ID 순), 상세. 등록자 `registeredBy{username, name}`와 지금 사람이 고칠 수 있는지 `editable`을 함께 준다 |
+| `POST /api/drones` | 등록 `{droneId, name, model?, memo?}` → 201. 드론 ID는 영문 대문자·숫자·`-` 2~32자, 있으면 409 `DRONE_ID_TAKEN`. 등록하면 바로 연결 감시를 시작한다(3초 안에 신호가 없으면 두절) |
+| `PUT /api/drones/{droneId}` | `{name, model, memo}`를 바꾼다(빈 값은 지운다). 드론 ID, 등록자, 연결 상태는 바꾸지 않는다 |
+| `DELETE /api/drones/{droneId}` | 204. 연결 이력도 함께 지운다. 경보가 하나라도 있으면 409 `DRONE_HAS_ALERTS`(경보 이력을 지키려고) |
+
+- 대시보드 상태 줄의 `GET /api/drones/status`는 그대로다.
+- `drone`에 `model`, `memo`, `registered_by_id`(→ `member.id`), `created_at`, `updated_at`을 더했다. mybatis 모드는 이미 있는 DB에도 기동할 때 빠진 컬럼을 더한다(`config/SchemaUpgrader`. `CREATE TABLE IF NOT EXISTS`는 있는 테이블을 건너뛰기 때문). jpa 모드는 `ddl-auto=update`가 더한다.

@@ -11,4 +11,7 @@ public interface LinkEventRepository {
 
     /** 바뀐 시각 순. */
     List<LinkEvent> findByDroneIdOrderByChangedAtAsc(String droneId);
+
+    /** 드론을 지울 때 그 드론의 연결 이력도 지운다. */
+    void deleteByDroneId(String droneId);
 }

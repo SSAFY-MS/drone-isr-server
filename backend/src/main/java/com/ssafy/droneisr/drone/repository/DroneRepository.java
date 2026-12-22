@@ -21,6 +21,9 @@ public interface DroneRepository {
 
     void insert(Drone drone);
 
-    /** 이름, 연결 상태, 마지막 수신 시각을 저장한다. */
+    /** 이름, 모델, 메모, 연결 상태, 마지막 수신 시각, 수정 시각을 저장한다. 드론 ID와 등록자는 바꾸지 않는다. */
     void update(Drone drone);
+
+    /** 드론을 지운다. 경보와 연결 이력이 없어야 한다(외래 키). */
+    void deleteById(String droneId);
 }

@@ -14,6 +14,8 @@ public enum ErrorCode {
     SELF_CHANGE_NOT_ALLOWED(HttpStatus.CONFLICT, "자기 계정의 권한과 상태는 바꿀 수 없다"),
     ALERT_NOT_FOUND(HttpStatus.NOT_FOUND, "없는 경보다"),
     DRONE_NOT_FOUND(HttpStatus.NOT_FOUND, "없는 드론이다"),
+    DRONE_ID_TAKEN(HttpStatus.CONFLICT, "이미 등록된 드론 ID다"),
+    DRONE_HAS_ALERTS(HttpStatus.CONFLICT, "경보 기록이 있는 드론은 삭제할 수 없다"),
     ALERT_ALREADY_HANDLED(HttpStatus.CONFLICT, "이미 처리된 경보다"),
     NOT_FOUND(HttpStatus.NOT_FOUND, "없는 경로다"),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "허용하지 않는 메서드다"),

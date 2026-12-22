@@ -22,7 +22,8 @@ import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
  * <ul>
  *   <li>DatabaseIdProvider: 접속한 DB의 제품 이름으로 databaseId(postgresql | mysql)를 정한다.
  *       매퍼 XML에서 databaseId가 붙은 SQL은 그 DB에서만, 안 붙은 SQL은 모든 DB에서 쓴다</li>
- *   <li>스키마: 같은 databaseId의 {@code db/schema-<databaseId>.sql}을 기동할 때 실행한다(CREATE TABLE IF NOT EXISTS)</li>
+ *   <li>스키마: 같은 databaseId의 {@code db/schema-<databaseId>.sql}을 기동할 때 실행한다(CREATE TABLE IF NOT EXISTS).
+ *       그 뒤 이미 있던 테이블에 빠진 컬럼을 더한다({@link SchemaUpgrader})</li>
  * </ul>
  */
 @Configuration
@@ -53,7 +54,11 @@ public class MyBatisConfig {
         populator.setSqlScriptEncoding("UTF-8");
         DataSourceInitializer initializer = new DataSourceInitializer();
         initializer.setDataSource(dataSource);
-        initializer.setDatabasePopulator(populator);
+        // 스키마 파일(이미 있으면 건너뜀) 다음에, 이미 있던 테이블에 나중에 생긴 컬럼을 더한다(SchemaUpgrader)
+        initializer.setDatabasePopulator(connection -> {
+            populator.populate(connection);
+            SchemaUpgrader.upgrade(connection, databaseId);
+        });
         return initializer;
     }
 }
