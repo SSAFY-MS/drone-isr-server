@@ -16,6 +16,7 @@ import com.ssafy.droneisr.alert.dto.AlertSearchCondition;
 import com.ssafy.droneisr.alert.repository.AlertRepository;
 import com.ssafy.droneisr.common.time.Times;
 import com.ssafy.droneisr.drone.domain.Drone;
+import com.ssafy.droneisr.drone.domain.LinkState;
 import com.ssafy.droneisr.drone.repository.DroneRepository;
 import com.ssafy.droneisr.member.domain.Member;
 import com.ssafy.droneisr.member.domain.MemberRole;
@@ -81,6 +82,10 @@ public class AiContextBuilder {
     private void appendDrones(StringBuilder out) {
         List<Drone> drones = droneRepository.findAllByOrderByDroneIdAsc();
         out.append("\n## 드론 ").append(drones.size()).append("대\n");
+        // 작은 모델이 목록을 훑어 "두절된 드론"을 찾지 못하고 "자료에 없습니다"로 답한 일이 있어(12-22) 상태별 요약을 먼저 쓴다
+        out.append("연결 상태 요약: 정상 ").append(idsWith(drones, LinkState.CONNECTED))
+                .append(", 두절 ").append(idsWith(drones, LinkState.LINK_LOST))
+                .append(", 신호를 받은 적 없음 ").append(idsWith(drones, null)).append('\n');
         for (Drone d : drones) {
             out.append("- ").append(d.getDroneId()).append(" (").append(d.getName()).append(")")
                     .append(", 모델 ").append(orDash(d.getModel()))
@@ -93,6 +98,11 @@ public class AiContextBuilder {
                     .append(d.getMemo() == null ? "" : ", 메모 " + d.getMemo())
                     .append('\n');
         }
+    }
+
+    private static String idsWith(List<Drone> drones, LinkState state) {
+        List<String> ids = drones.stream().filter(d -> d.getLinkState() == state).map(Drone::getDroneId).toList();
+        return ids.size() + "대" + (ids.isEmpty() ? "" : "(" + String.join(", ", ids) + ")");
     }
 
     private void appendAlerts(StringBuilder out, List<Alert> recent) {

@@ -80,7 +80,7 @@ class AiQueryApiTest {
         ArgumentCaptor<String> context = ArgumentCaptor.forClass(String.class);
         verify(chatClient).answer(system.capture(), context.capture(), anyString());
         assertThat(context.getValue())
-                .contains("## 드론", "UAV-01", "## 경보 전체", "차량 신뢰도 0.91", "## 최근 상황 보고")
+                .contains("## 드론", "UAV-01", "연결 상태 요약: 정상 1대(UAV-01), 두절 0대, 신호를 받은 적 없음 0대", "## 경보 전체", "차량 신뢰도 0.91", "## 최근 상황 보고")
                 .doesNotContain("## 회원", "admin", "commander", "관리자 전용", "$2a$");
         assertThat(system.getValue()).contains("지휘관 권한으로는 볼 수 없는 정보입니다", "회원 정보를 볼 수 없다");
     }
