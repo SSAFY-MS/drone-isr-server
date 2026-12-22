@@ -9,6 +9,8 @@ public enum ErrorCode {
     VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "요청 형식이 올바르지 않다"),
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요하다"),
     FORBIDDEN(HttpStatus.FORBIDDEN, "권한이 없다"),
+    AI_BUSY(HttpStatus.TOO_MANY_REQUESTS, "다른 AI 질의를 처리하고 있다"),
+    AI_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "AI 응답을 받지 못했다"),
     MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "없는 회원이다"),
     USERNAME_TAKEN(HttpStatus.CONFLICT, "이미 쓰는 아이디다"),
     SELF_CHANGE_NOT_ALLOWED(HttpStatus.CONFLICT, "자기 계정의 권한과 상태는 바꿀 수 없다"),
