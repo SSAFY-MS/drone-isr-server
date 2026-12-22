@@ -59,6 +59,12 @@ public final class ReportPrompt {
     private ReportPrompt() {
     }
 
+    /** 클래스 이름의 한국어 이름(예: car → 차량). 모르는 이름은 그대로. AI 질의 자료에도 쓴다. */
+    public static String koreanName(String className) {
+        String[] ko = CLASS_KO.get(className);
+        return ko == null ? className : ko[0];
+    }
+
     /** 표적 하나. name은 "차량", quantity는 "2대"처럼 개수와 단위다. */
     public record Target(String name, String quantity) {
         String text() {

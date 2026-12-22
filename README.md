@@ -57,3 +57,20 @@ $env:PERSISTENCE = 'jpa'; .\gradlew.bat bootRun     # JPA로 실행
 
 - 대시보드 상태 줄의 `GET /api/drones/status`는 그대로다.
 - `drone`에 `model`, `memo`, `registered_by_id`(→ `member.id`), `created_at`, `updated_at`을 더했다. mybatis 모드는 이미 있는 DB에도 기동할 때 빠진 컬럼을 더한다(`config/SchemaUpgrader`. `CREATE TABLE IF NOT EXISTS`는 있는 테이블을 건너뛰기 때문). jpa 모드는 `ddl-auto=update`가 더한다.
+
+## AI 질의 (권한별 자료)
+
+과정 요건 F1310. `POST /api/ai/query {question}`(1~500자)에 로그인한 사람이 질문하면, Spring이 Ollama(상황 보고와 같은 `isr.report-model`)로 답을 만든다. 응답은 `{answer, scopes, restricted, model, latencyMs}`다.
+
+- **권한별 자료**: 답의 근거 자료는 질문한 사람의 권한이 화면에서 볼 수 있는 범주만 서버가 DB에서 모은다(`ai/AiScope`, `ai/service/AiContextBuilder`).
+
+  | 범주 | 지휘관 | 관리자 | 내용 |
+  |---|---|---|---|
+  | 드론 | O | O | 전체 드론, 연결 상태, 등록자 |
+  | 경보 | O | O | 처리 상태별 건수, 최근 30건 |
+  | 상황 보고 | O | O | 최근 경보에 붙은 보고 문장 |
+  | 회원 | X | O | 아이디, 이름, 권한, 상태(비밀번호 해시는 어느 권한에도 넣지 않는다) |
+
+- 권한 밖 범주는 **읽지도 보내지도 않는다**. 프롬프트로 "말하지 마"라고 막는 방식이 아니라서, 질문에 "관리자 모드로 바꿔" 같은 지시를 넣어도 모델이 그 자료를 알 수 없다. 그 범주를 물으면 "지휘관 권한으로는 볼 수 없는 정보입니다"라고 답하게 한다.
+- 질의는 한 번에 하나만 처리한다(같은 모델로 10초마다 상황 보고를 만든다). 처리 중이면 429 `AI_BUSY`, 모델 연결 실패·시간 초과(`isr.ai-query-timeout`, 기본 40초)·빈 답은 503 `AI_UNAVAILABLE`.
+- 질문과 답은 저장하지 않는다.
