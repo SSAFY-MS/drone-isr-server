@@ -9,6 +9,7 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import java.util.Map;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ssafy.droneisr.common.time.Times;
 import com.ssafy.droneisr.config.IsrProperties;
 
 import lombok.extern.slf4j.Slf4j;
@@ -133,22 +135,25 @@ public class OllamaReportClient implements ReportClient {
     }
 
     /**
-     * 모델을 메모리에 미리 올린다(ReportModelWarmUp이 앱 시작 직후 부른다).
+     * 모델을 메모리에 올리고 보고와 같은 형태의 프롬프트로 한 번 생성해 둔다(ReportModelWarmUp이 앱 시작 직후 부른다).
+     * 빈 프롬프트로 올리기만 하면 첫 생성이 따로 느리다. 2026-12-22 실제 Ollama 0.40.25에서 올린 직후 첫 생성 18.2초,
+     * 다음부터 0.35초였고, 빈 프롬프트로만 미리 올린 상태에서 첫 보고가 15초를 넘겨 FAILED가 됐다.
      * 실패해도 예외를 내지 않는다. 보고는 부가 기능이라 서버 시작을 막지 않는다.
      */
     public boolean warmUp() {
-        Map<String, Object> body = Map.of("model", model, "prompt", "", "stream", false, "keep_alive", KEEP_ALIVE);
+        ReportRequest sample = new ReportRequest("UAV-00",
+                List.of(new ReportRequest.Item(0, "car", 0.9, OffsetDateTime.now(Times.KST))));
+        long started = System.nanoTime();
         try {
-            HttpResponse<String> response = post(body, WARM_UP_TIMEOUT);
-            if (response.statusCode() != 200) {
-                log.warn("보고 모델을 미리 올리지 못했다: HTTP {} {}", response.statusCode(), abbreviate(response.body()));
-                return false;
-            }
+            ask(ReportPrompt.build(sample), WARM_UP_TIMEOUT);
+        } catch (WrongSentenceException e) {
+            // 문장이 비거나 끝나지 않았어도 생성은 한 번 돌았다. 미리 올리기의 목적은 이룬 것이다
         } catch (ReportFailedException e) {
             log.warn("보고 모델을 미리 올리지 못했다: {}", e.getMessage());
             return false;
         }
-        log.info("보고 모델을 메모리에 올렸다: {}", model);
+        log.info("보고 모델을 메모리에 올리고 한 번 생성해 두었다: {} ({}ms)", model,
+                Duration.ofNanos(System.nanoTime() - started).toMillis());
         return true;
     }
 
