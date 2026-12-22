@@ -14,10 +14,11 @@ isr:
   link-lost-threshold: 3s      # 통신 두절 판정
   throttle-window: 30s         # 같은 droneId + trackId 중복 경보 방지
   delayed-threshold: 5s        # 지연 수신 판정 (received_at - detected_at)
-  report-timeout: 15s          # Spring → AI /api/report 호출 제한
+  report-timeout: 15s          # 보고 한 건의 생성 제한(Ollama 호출, 다시 쓰기 포함)
   report-interval: 10s         # 보고 타이머. 한 바퀴(모든 드론)가 끝난 뒤 쉬는 시간(fixedDelay, 07 #17)
   report-max-alerts: 50        # 보고 요청 alerts 최대 건수(탐지 시각 최신순, 07 #18)
-  ai-base-url: ${AI_BASE_URL:http://localhost:8000}
+  ollama-base-url: ${OLLAMA_BASE_URL:http://localhost:11434}   # 보고 문장 생성(07 #27)
+  report-model: ${REPORT_MODEL:qwen3:4b}
   seed-drones:
     - UAV-01
 

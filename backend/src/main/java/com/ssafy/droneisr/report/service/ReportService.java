@@ -20,8 +20,9 @@ import org.springframework.stereotype.Service;
 
 /**
  * 상황 보고 연동(B06, docs specs/04-api.md 3절, 07-spec-review 17번).
- * 드론 전체에 타이머 하나를 두고 드론을 차례로 돈다. 앞 드론의 응답을 받은 뒤 다음 드론을 요청하므로
- * AI 서버에는 언제나 요청이 1건만 간다. fixedDelay라 한 바퀴가 끝난 뒤 10초를 쉬고, 호출이 겹치지 않는다.
+ * 드론 전체에 타이머 하나를 두고 드론을 차례로 돈다. 앞 드론의 문장을 받은 뒤 다음 드론을 요청하므로
+ * Ollama에는 언제나 요청이 1건만 간다(07-spec-review 27번: AI 서버를 거치지 않고 Spring이 직접 부른다).
+ * fixedDelay라 한 바퀴가 끝난 뒤 10초를 쉬고, 호출이 겹치지 않는다.
  */
 @Slf4j
 @Service
@@ -47,7 +48,7 @@ public class ReportService {
         }
     }
 
-    // 한 드론: PENDING 모으기(트랜잭션) → AI 호출(트랜잭션 밖) → 결과 저장과 푸시(트랜잭션)
+    // 한 드론: PENDING 모으기(트랜잭션) → 문장 생성(트랜잭션 밖) → 결과 저장과 푸시(트랜잭션)
     void reportFor(String droneId) {
         ReportBatch batch = recorder.collect(droneId).orElse(null);
         if (batch == null) {
