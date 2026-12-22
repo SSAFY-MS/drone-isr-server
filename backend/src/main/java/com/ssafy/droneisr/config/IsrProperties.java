@@ -22,7 +22,8 @@ public record IsrProperties(
         @NotNull Duration reportTimeout,
         @NotNull Duration reportInterval,
         @Positive int reportMaxAlerts,
-        @NotBlank String aiBaseUrl,
+        @NotBlank String ollamaBaseUrl,
+        @NotBlank String reportModel,
         List<String> seedDrones
 ) {
     public IsrProperties {

@@ -35,7 +35,7 @@ public class AlertController {
 
     /**
      * AI 서버 → 신규 표적 경보. 저장하면 201, 재전송이나 30초 중복이면 200. 본문은 없다(AI 서버가 읽지 않는다).
-     * AI 서버는 이 응답을 2초까지만 기다리므로, 느린 일(보고 요청)은 여기서 하지 않는다.
+     * AI 서버는 이 응답을 2초까지만 기다리므로, 느린 일(보고 생성)은 여기서 하지 않는다.
      */
     @PostMapping
     public ResponseEntity<Void> receive(@Valid @RequestBody AlertCreateRequest request) {

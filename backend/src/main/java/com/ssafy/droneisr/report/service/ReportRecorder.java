@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 보고 연동의 DB 읽기와 쓰기만 맡는다. AI 서버 호출은 ReportService가 트랜잭션 밖에서 한다
+ * 보고 연동의 DB 읽기와 쓰기만 맡는다. 문장 생성(Ollama 호출)은 ReportService가 트랜잭션 밖에서 한다
  * (최대 15초 동안 DB 연결과 행을 붙잡지 않기 위해서다). 다른 빈에 둔 이유는 LinkRecorder와 같다:
  * 같은 클래스에서 부르면 프록시를 거치지 않아 @Transactional이 걸리지 않는다.
  */
@@ -37,7 +37,7 @@ public class ReportRecorder {
         if (pending.isEmpty()) {
             return Optional.empty();
         }
-        // 이미 탐지 시각 최신순이다. AI 서버에는 최신 최대 50건만 보내고, 문장은 모은 보고서 전부에 저장한다(07 #18, #24)
+        // 이미 탐지 시각 최신순이다. 문장 생성에는 최신 최대 50건만 쓰고, 문장은 모은 보고서 전부에 저장한다(07 #18, #24)
         List<ReportRequest.Item> items = pending.stream()
                 .limit(props.reportMaxAlerts())
                 .map(r -> new ReportRequest.Item(r.getAlert().getTrackId(), r.getAlert().getClassName(),

@@ -40,7 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * B06 상황 보고 연동(04-api 3절, 5절, 07-spec-review 17·18·24번).
- * AI 서버는 가짜(ReportClient 목)로 바꾸고, 경보는 실제 API로 넣는다. 결과 저장 뒤 커밋돼야 푸시가 나가므로
+ * 문장 생성(Ollama)은 가짜(ReportClient 목)로 바꾸고, 경보는 실제 API로 넣는다. 결과 저장 뒤 커밋돼야 푸시가 나가므로
  * PushApiTest처럼 트랜잭션으로 감싸지 않고, 테스트마다 넣은 행을 직접 지운다.
  */
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -131,7 +131,7 @@ class ReportServiceTest extends AlertApiTestSupport {
     void 실패하면_모은_보고서_전부를_FAILED로_두고_다시_요청하지_않는다() throws Exception {
         postAlert(1, 101, now).andExpect(status().isCreated());
         postAlert(2, 102, now).andExpect(status().isCreated());
-        when(reportClient.requestReport(any())).thenThrow(new ReportFailedException("AI 서버가 504로 답했다"));
+        when(reportClient.requestReport(any())).thenThrow(new ReportFailedException("보고 생성이 15초를 넘겼다"));
 
         reportService.runOnce();
         reportService.runOnce();   // PENDING이 없으므로 다시 부르지 않는다
