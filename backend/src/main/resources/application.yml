@@ -41,7 +41,7 @@ spring:
     activate:
       on-profile: local
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/drone}   # MySQL: jdbc:mysql://localhost:3306/drone?connectionTimeZone=UTC (시각을 UTC로 저장해 두 방식이 같은 값을 읽는다)
+    url: ${DB_URL:jdbc:mysql://localhost:3307/drone?connectionTimeZone=UTC}   # 기본 MySQL(docker-compose, 3307). connectionTimeZone=UTC로 두 방식이 같은 시각을 읽는다. PostgreSQL도 된다: jdbc:postgresql://localhost:5432/drone
     username: ${DB_USERNAME:drone}
     password: ${DB_PASSWORD:drone}
   jpa:

@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 기동할 때 {@code isr.seed-drones}의 드론을 없으면 등록한다(docs 05-db.md의 UAV-01 초기 데이터).
- * data.sql 대신 쓰는 이유: H2(테스트)와 PostgreSQL(개발)에서 똑같이 동작하고, 이미 있으면 건너뛴다.
+ * data.sql 대신 쓰는 이유: H2(테스트)와 MySQL·PostgreSQL에서 똑같이 동작하고, 이미 있으면 건너뛴다.
  */
 @Slf4j
 @Component

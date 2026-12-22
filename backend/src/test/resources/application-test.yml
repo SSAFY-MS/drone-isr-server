@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:drone;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    url: jdbc:h2:mem:drone;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH   # 기본 DB(MySQL)와 같은 SQL·스키마로 시험한다
     username: sa
     password:
   jpa:

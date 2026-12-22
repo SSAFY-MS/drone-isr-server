@@ -35,7 +35,7 @@ public class MyBatisConfig {
         Properties vendors = new Properties();
         vendors.setProperty("PostgreSQL", "postgresql");
         vendors.setProperty("MySQL", "mysql");
-        vendors.setProperty("H2", "postgresql");   // 테스트의 H2는 MODE=PostgreSQL로 띄우므로 PostgreSQL SQL을 쓴다
+        vendors.setProperty("H2", "mysql");   // 테스트의 H2는 MODE=MySQL로 띄우므로 MySQL SQL을 쓴다
         VendorDatabaseIdProvider provider = new VendorDatabaseIdProvider();
         provider.setProperties(vendors);
         return provider;
