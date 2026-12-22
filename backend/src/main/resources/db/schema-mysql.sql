@@ -4,11 +4,31 @@
 --   delayed는 MySQL 예약어라 백틱으로 감싼다(매퍼도 MySQL에서만 감싼다), 인덱스는 CREATE TABLE 안에 둔다
 --   (MySQL에는 CREATE INDEX IF NOT EXISTS가 없다)
 
+-- 대시보드 사용자(F1305~F1309). 비밀번호는 BCrypt 해시, 탈퇴는 status = INACTIVE
+CREATE TABLE IF NOT EXISTS member (
+    id            BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    username      VARCHAR(32)  NOT NULL,
+    password_hash VARCHAR(100) NOT NULL,
+    name          VARCHAR(50)  NOT NULL,
+    role          VARCHAR(16)  NOT NULL,
+    status        VARCHAR(16)  NOT NULL,
+    created_at    DATETIME(6)  NOT NULL,
+    updated_at    DATETIME(6)  NOT NULL,
+    CONSTRAINT uq_member_username UNIQUE (username)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+-- drone의 model ~ updated_at은 12-22(드론 관리)에 더했다. 그 전에 만든 DB에는 SchemaUpgrader가 기동할 때 더한다
 CREATE TABLE IF NOT EXISTS drone (
-    drone_id     VARCHAR(32)  NOT NULL PRIMARY KEY,
-    name         VARCHAR(100) NOT NULL,
-    link_state   VARCHAR(16)  NOT NULL,
-    last_seen_at DATETIME(6)  NULL
+    drone_id         VARCHAR(32)  NOT NULL PRIMARY KEY,
+    name             VARCHAR(100) NOT NULL,
+    link_state       VARCHAR(16)  NOT NULL,
+    last_seen_at     DATETIME(6)  NULL,
+    model            VARCHAR(50)  NULL,
+    memo             VARCHAR(200) NULL,
+    registered_by_id BIGINT       NULL,
+    created_at       DATETIME(6)  NULL,
+    updated_at       DATETIME(6)  NULL,
+    CONSTRAINT fk_drone_registered_by FOREIGN KEY (registered_by_id) REFERENCES member (id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 CREATE TABLE IF NOT EXISTS alert (
@@ -56,17 +76,4 @@ CREATE TABLE IF NOT EXISTS situation_report (
     created_at DATETIME(6) NOT NULL,
     CONSTRAINT uq_situation_report_alert UNIQUE (alert_id),
     CONSTRAINT fk_situation_report_alert FOREIGN KEY (alert_id) REFERENCES alert (id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
--- 대시보드 사용자(F1305~F1309). 비밀번호는 BCrypt 해시, 탈퇴는 status = INACTIVE
-CREATE TABLE IF NOT EXISTS member (
-    id            BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    username      VARCHAR(32)  NOT NULL,
-    password_hash VARCHAR(100) NOT NULL,
-    name          VARCHAR(50)  NOT NULL,
-    role          VARCHAR(16)  NOT NULL,
-    status        VARCHAR(16)  NOT NULL,
-    created_at    DATETIME(6)  NOT NULL,
-    updated_at    DATETIME(6)  NOT NULL,
-    CONSTRAINT uq_member_username UNIQUE (username)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

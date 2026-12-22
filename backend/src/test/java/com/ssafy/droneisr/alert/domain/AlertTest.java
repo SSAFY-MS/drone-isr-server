@@ -16,7 +16,7 @@ class AlertTest {
 
     private static final Instant DETECTED = Instant.parse("2026-12-07T06:05:12Z");
     private static final Duration THRESHOLD = Duration.ofSeconds(5);
-    private static final Drone DRONE = Drone.register("UAV-01", "UAV-01");
+    private static final Drone DRONE = Drone.seed("UAV-01", java.time.Instant.EPOCH);
 
     @Test
     void 탐지보다_8초_늦게_받으면_지연이다() {

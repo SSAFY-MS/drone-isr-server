@@ -1,5 +1,8 @@
 package com.ssafy.droneisr.drone.service;
 
+import java.time.Clock;
+import java.time.Instant;
+
 import com.ssafy.droneisr.config.IsrProperties;
 import com.ssafy.droneisr.drone.domain.Drone;
 import com.ssafy.droneisr.drone.repository.DroneRepository;
@@ -23,13 +26,14 @@ public class DroneSeeder implements ApplicationRunner {
 
     private final DroneRepository droneRepository;
     private final IsrProperties properties;
+    private final Clock clock;
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
         for (String droneId : properties.seedDrones()) {
             if (!droneRepository.existsById(droneId)) {
-                droneRepository.insert(Drone.register(droneId, droneId));
+                droneRepository.insert(Drone.seed(droneId, Instant.now(clock)));
                 log.info("드론 등록: {}", droneId);
             }
         }

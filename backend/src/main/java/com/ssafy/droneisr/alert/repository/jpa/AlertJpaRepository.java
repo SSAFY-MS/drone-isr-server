@@ -29,6 +29,13 @@ public interface AlertJpaRepository extends JpaRepository<Alert, Long>, JpaSpeci
     @Query("select a from Alert a where a.id = :id")
     Optional<Alert> findByIdForUpdate(@Param("id") Long id);
 
+    boolean existsByDrone_DroneId(String droneId);
+
+    @Override
+    default boolean existsByDroneId(String droneId) {
+        return existsByDrone_DroneId(droneId);
+    }
+
     @Override
     default boolean existsByIdempotencyKey(String droneId, int trackId, int frameId) {
         return existsByDrone_DroneIdAndTrackIdAndFrameId(droneId, trackId, frameId);

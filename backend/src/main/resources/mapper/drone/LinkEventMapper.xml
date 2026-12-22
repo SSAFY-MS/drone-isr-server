@@ -15,6 +15,10 @@
         INSERT INTO link_event (drone_id, state, changed_at) VALUES (#{drone.droneId}, #{state}, #{changedAt})
     </insert>
 
+    <delete id="deleteByDroneId">
+        DELETE FROM link_event WHERE drone_id = #{droneId}
+    </delete>
+
     <select id="findByDroneIdOrderByChangedAtAsc" resultMap="linkEventMap">
         SELECT e.id, e.state, e.changed_at,
                d.drone_id AS d_drone_id, d.name AS d_name, d.link_state AS d_link_state, d.last_seen_at AS d_last_seen_at

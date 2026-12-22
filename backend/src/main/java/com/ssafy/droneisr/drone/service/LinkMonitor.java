@@ -103,6 +103,16 @@ public class LinkMonitor {
         });
     }
 
+    // 드론 관리에서 새로 등록하면 기동 때와 같이 지금을 마지막 신호로 두고 감시를 시작한다(3초 안에 신호가 없으면 두절)
+    public synchronized void track(String droneId) {
+        links.put(droneId, new Link(LinkState.CONNECTED, clock.instant()));
+    }
+
+    // 드론을 지우면 감시를 멈춘다. 지운 드론의 두절을 기록하려다 실패하는 일이 없게
+    public synchronized void forget(String droneId) {
+        links.remove(droneId);
+    }
+
     // 상태 조회 API용. 신호를 아직 못 받았으면 null
     public synchronized Double fpsOf(String droneId) {
         Link link = links.get(droneId);
