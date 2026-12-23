@@ -188,6 +188,6 @@ class OllamaReportClientTest {
 
     private static IsrProperties props(String ollamaBaseUrl, Duration timeout) {
         return new IsrProperties(Duration.ofSeconds(3), Duration.ofSeconds(30), Duration.ofSeconds(5),
-                timeout, Duration.ofSeconds(10), 50, ollamaBaseUrl, "qwen3:4b", List.of("UAV-01"));
+                timeout, Duration.ofSeconds(10), 50, ollamaBaseUrl, "qwen3:4b", 4, List.of("UAV-01"));
     }
 }

@@ -16,6 +16,7 @@ import com.ssafy.droneisr.drone.repository.LinkEventRepository;
 import com.ssafy.droneisr.member.domain.Member;
 import com.ssafy.droneisr.member.domain.MemberRole;
 import com.ssafy.droneisr.member.repository.MemberRepository;
+import com.ssafy.droneisr.video.repository.VideoConnectionRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -27,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <ul>
  *   <li>등록: 로그인한 사람 누구나. 등록한 회원을 남긴다</li>
  *   <li>수정·삭제: 등록한 사람 또는 관리자. 초기 드론(등록자 없음)은 관리자만. 아니면 403 FORBIDDEN</li>
- *   <li>삭제: 경보 기록이 있으면 409 DRONE_HAS_ALERTS(경보 이력을 지키려고). 연결 이력은 함께 지운다</li>
+ *   <li>삭제: 경보 기록이 있으면 409 DRONE_HAS_ALERTS(경보 이력을 지키려고). 연결 이력과 영상 연결은 함께 지운다</li>
  * </ul>
  */
 @Service
@@ -37,6 +38,7 @@ public class DroneService {
     private final DroneRepository droneRepository;
     private final AlertRepository alertRepository;
     private final LinkEventRepository linkEventRepository;
+    private final VideoConnectionRepository videoConnectionRepository;
     private final MemberRepository memberRepository;
     private final LinkMonitor linkMonitor;
     private final Clock clock;
@@ -88,6 +90,7 @@ public class DroneService {
         }
         linkMonitor.forget(droneId);
         linkEventRepository.deleteByDroneId(droneId);
+        videoConnectionRepository.deleteByDroneId(droneId);
         droneRepository.deleteById(droneId);
     }
 

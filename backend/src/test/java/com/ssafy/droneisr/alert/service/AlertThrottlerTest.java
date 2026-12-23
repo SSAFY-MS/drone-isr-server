@@ -28,7 +28,7 @@ class AlertThrottlerTest {
     void setUp() {
         clock = new MutableClock(T0);
         IsrProperties props = new IsrProperties(Duration.ofSeconds(3), Duration.ofSeconds(30), Duration.ofSeconds(5),
-                Duration.ofSeconds(15), Duration.ofSeconds(10), 50, "http://localhost:11434", "qwen3:4b", List.of());
+                Duration.ofSeconds(15), Duration.ofSeconds(10), 50, "http://localhost:11434", "qwen3:4b", 4, List.of());
         throttler = new AlertThrottler(props, clock);
     }
 
