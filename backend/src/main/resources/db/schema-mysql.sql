@@ -77,3 +77,17 @@ CREATE TABLE IF NOT EXISTS situation_report (
     CONSTRAINT uq_situation_report_alert UNIQUE (alert_id),
     CONSTRAINT fk_situation_report_alert FOREIGN KEY (alert_id) REFERENCES alert (id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+-- 영상 연결(F13). 연결한 드론만 관제 화면에 영상이 나온다. slot(칸 번호)이 유일해 최대 연결 수를 넘지 않는다
+CREATE TABLE IF NOT EXISTS video_connection (
+    id               BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    drone_id         VARCHAR(32)  NOT NULL,
+    slot             INT          NOT NULL,
+    stream_url       VARCHAR(200) NOT NULL,
+    registered_by_id BIGINT       NOT NULL,
+    created_at       DATETIME(6)  NOT NULL,
+    CONSTRAINT uq_video_connection_drone UNIQUE (drone_id),
+    CONSTRAINT uq_video_connection_slot UNIQUE (slot),
+    CONSTRAINT fk_video_connection_drone FOREIGN KEY (drone_id) REFERENCES drone (drone_id),
+    CONSTRAINT fk_video_connection_registered_by FOREIGN KEY (registered_by_id) REFERENCES member (id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

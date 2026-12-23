@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- VideoConnectionRepository의 MyBatis 구현. 두 DB(PostgreSQL, MySQL)에서 같은 SQL을 쓴다 -->
+<mapper namespace="com.ssafy.droneisr.video.repository.mybatis.VideoConnectionMapper">
+
+    <resultMap id="videoConnectionMap" type="com.ssafy.droneisr.video.domain.VideoConnection">
+        <id property="id" column="id"/>
+        <result property="slot" column="slot"/>
+        <result property="streamUrl" column="stream_url"/>
+        <result property="createdAt" column="created_at"/>
+        <association property="drone" columnPrefix="d_"
+                     resultMap="com.ssafy.droneisr.drone.repository.mybatis.DroneMapper.droneMap"/>
+        <association property="registeredBy" columnPrefix="m_"
+                     resultMap="com.ssafy.droneisr.member.repository.mybatis.MemberMapper.memberMap"/>
+    </resultMap>
+
+    <sql id="detailSelect">
+        SELECT c.id, c.slot, c.stream_url, c.created_at,
+               d.drone_id AS d_drone_id, d.name AS d_name, d.link_state AS d_link_state, d.last_seen_at AS d_last_seen_at,
+               m.id AS m_id, m.username AS m_username, m.password_hash AS m_password_hash, m.name AS m_name,
+               m.role AS m_role, m.status AS m_status, m.created_at AS m_created_at, m.updated_at AS m_updated_at
+        FROM video_connection c
+             JOIN drone d ON d.drone_id = c.drone_id
+             JOIN member m ON m.id = c.registered_by_id
+    </sql>
+
+    <select id="findAllByOrderBySlotAsc" resultMap="videoConnectionMap">
+        <include refid="detailSelect"/> ORDER BY c.slot
+    </select>
+
+    <select id="findByDroneId" resultMap="videoConnectionMap">
+        <include refid="detailSelect"/> WHERE c.drone_id = #{droneId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO video_connection (drone_id, slot, stream_url, registered_by_id, created_at)
+        VALUES (#{drone.droneId}, #{slot}, #{streamUrl}, #{registeredBy.id}, #{createdAt})
+    </insert>
+
+    <delete id="deleteByDroneId">
+        DELETE FROM video_connection WHERE drone_id = #{droneId}
+    </delete>
+</mapper>

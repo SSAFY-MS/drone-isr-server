@@ -24,6 +24,7 @@ public record IsrProperties(
         @Positive int reportMaxAlerts,
         @NotBlank String ollamaBaseUrl,
         @NotBlank String reportModel,
+        @Positive int maxVideoConnections,
         List<String> seedDrones
 ) {
     public IsrProperties {

@@ -24,6 +24,7 @@ isr:
   report-max-alerts: 50        # 보고 요청 alerts 최대 건수(탐지 시각 최신순, 07 #18)
   ollama-base-url: ${OLLAMA_BASE_URL:http://localhost:11434}   # 보고 문장 생성(07 #27)
   report-model: ${REPORT_MODEL:qwen3:4b}
+  max-video-connections: ${MAX_VIDEO_CONNECTIONS:4}   # 동시에 연결할 수 있는 영상 수(F13). 넘으면 409
   seed-drones:
     - UAV-01
 

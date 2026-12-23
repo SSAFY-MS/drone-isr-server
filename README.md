@@ -58,6 +58,18 @@ $env:PERSISTENCE = 'jpa'; .\gradlew.bat bootRun     # JPA로 실행
 - 대시보드 상태 줄의 `GET /api/drones/status`는 그대로다.
 - `drone`에 `model`, `memo`, `registered_by_id`(→ `member.id`), `created_at`, `updated_at`을 더했다. mybatis 모드는 이미 있는 DB에도 기동할 때 빠진 컬럼을 더한다(`config/SchemaUpgrader`. `CREATE TABLE IF NOT EXISTS`는 있는 테이블을 건너뛰기 때문). jpa 모드는 `ddl-auto=update`가 더한다.
 
+## 영상 연결 (드론별, 최대 수 제한)
+
+드론을 등록해도 영상은 따로 연결해야 관제 화면에 나온다. 최대 연결 수는 `isr.max-video-connections`(환경 변수 `MAX_VIDEO_CONNECTIONS`, 기본 4)다.
+
+| API | 내용 |
+|---|---|
+| `GET /api/video-connections` | `{max, connections: [{droneId, slot, streamUrl, registeredBy, createdAt, removable}]}`(칸 번호 순) |
+| `POST /api/video-connections` | `{droneId, streamUrl}` → 201. 비어 있는 가장 작은 칸을 준다. 최대 수를 다 쓰면 409 `VIDEO_CONNECTION_LIMIT`, 이미 연결됐으면 409 `VIDEO_ALREADY_CONNECTED`. 주소는 `http(s)://호스트[:포트]`만 받는다 |
+| `DELETE /api/video-connections/{droneId}` | 204. 연결한 사람과 관리자만 한다(아니면 403) |
+
+- Spring은 이 주소를 부르지 않는다. 브라우저가 `{streamUrl}/stream/{droneId}`를 직접 받는다.
+
 ## AI 질의 (권한별 자료)
 
 과정 요건 F1310. `POST /api/ai/query {question}`(1~500자)에 로그인한 사람이 질문하면, Spring이 Ollama(상황 보고와 같은 `isr.report-model`)로 답을 만든다. 응답은 `{answer, scopes, restricted, model, latencyMs}`다.
